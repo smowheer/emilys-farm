@@ -1,12 +1,15 @@
 # Emily's Farm
 
-A gentle little farm to explore: watch the animals wander and move around the
-scene with a mouse, touch, or the arrow buttons. There are no scores, timers, or
-win states.
+A calm, full-screen 3D farm to explore in landscape orientation. The animals
+wander on their own; drag with a finger on a phone or with the mouse on a
+computer. There are no scores, timers, or win states.
 
-The game is a small static site, with no build step or external runtime
-dependencies. Play it locally by opening `index.html`, or serve the repository
-with any static web server.
+## Run locally
+
+Install dependencies with `npm ci`, then run `npm run dev`. Create the
+production site with `npm run build`; Vite writes it to `dist/`.
+Third-party runtime licenses are included in
+[`public/THIRD_PARTY_LICENSES.txt`](public/THIRD_PARTY_LICENSES.txt).
 
 ## Publish on GitHub Pages
 

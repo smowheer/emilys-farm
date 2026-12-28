@@ -9,7 +9,6 @@ with updates deployed automatically when changes are pushed to `main`.
 
 ## Verification
 
-[`pages.yml`](../../.github/workflows/pages.yml) publishes the static site
-files. GitHub Pages must be configured to use **GitHub Actions** as its source;
-the first published deployment must be verified in the repository's Actions
-and Pages settings.
+[`pages.yml`](../../.github/workflows/pages.yml) builds the Vite site and
+publishes `dist/`; the build passed locally. Unverified: the updated Pages
+workflow must complete successfully after this change is pushed.

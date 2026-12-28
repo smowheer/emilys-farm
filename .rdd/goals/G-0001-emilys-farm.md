@@ -7,6 +7,8 @@ their own pace on the web.
 
 - A child can see a colorful farm with animals that gently move around.
 - A child or caregiver can explore more of the farm by moving the viewpoint.
+- The farm fills a landscape-oriented phone screen without visible control
+  instructions.
 - The experience is available at the project's GitHub Pages address without
   installing software.
 

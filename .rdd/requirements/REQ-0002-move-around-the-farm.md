@@ -1,7 +1,8 @@
 # REQ-0002: Move around the farm
 
-Allow a visitor to move the farm viewpoint using pointer/touch dragging, arrow
-buttons, or keyboard arrow keys.
+Allow a visitor to move the farm viewpoint by dragging with touch on phones or
+with the mouse on computers. Do not display on-screen arrow controls or
+instructions explaining the controls.
 
 ## Goal
 
@@ -9,6 +10,7 @@ buttons, or keyboard arrow keys.
 
 ## Verification
 
-The viewpoint controls and bounds are implemented in
-[`game.js`](../../game.js) and exposed in [`index.html`](../../index.html).
-Verified in a browser using the arrow buttons, keyboard, and pointer dragging.
+The camera and pointer-drag controls are implemented in
+[`src/main.js`](../../src/main.js); the full-screen canvas is in
+[`index.html`](../../index.html). Pointer dragging was exercised in the local
+browser. Unverified: verify touch dragging on a physical phone.

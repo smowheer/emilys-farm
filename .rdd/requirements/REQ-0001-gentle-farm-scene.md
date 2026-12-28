@@ -1,8 +1,10 @@
 # REQ-0001: Gentle farm scene
 
-Show a colorful farm with farm animals that move gently without requiring
-player input. The experience has no score, timer, win/lose state, or other game
-mechanics; children can simply watch and explore.
+Show a full-screen, colorful, softly stylized three-dimensional farm scene
+designed for landscape smartphone viewing, with animals that move gently
+without requiring player input. When a phone is held in portrait orientation,
+ask the visitor to turn it sideways. The experience has no score, timer,
+win/lose state, or other game mechanics; children can simply watch and explore.
 
 ## Goal
 
@@ -10,7 +12,8 @@ mechanics; children can simply watch and explore.
 
 ## Verification
 
-The scene and animal illustrations are in [`index.html`](../../index.html);
-their gentle motion and reduced-motion behavior are in
-[`styles.css`](../../styles.css). Verified by loading the page in a browser and
-confirming that the animals move without user input.
+The WebGL scene, terrain, and animal animation are implemented in
+[`src/main.js`](../../src/main.js); the full-screen landscape layout and
+portrait prompt are in [`styles.css`](../../styles.css) and
+[`index.html`](../../index.html). Verified in a local browser at landscape and
+portrait phone viewport sizes. Unverified: verify on a physical phone.
