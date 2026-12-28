@@ -6,6 +6,8 @@ their own pace on the web.
 ## Success criteria
 
 - A child can see a colorful farm with animals that gently move around.
+- The farm is large enough to discover multiple areas and groups of different
+  animals by panning around.
 - A child or caregiver can explore more of the farm by moving the viewpoint.
 - The farm fills a landscape-oriented phone screen without visible control
   instructions.

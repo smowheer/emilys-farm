@@ -3,9 +3,9 @@ import * as THREE from "three";
 const canvas = document.querySelector("#farm-canvas");
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xa9d5e5);
-scene.fog = new THREE.Fog(0xa9d5e5, 76, 142);
+scene.fog = new THREE.Fog(0xa9d5e5, 115, 215);
 
-const camera = new THREE.PerspectiveCamera(39, 1, 0.1, 180);
+const camera = new THREE.PerspectiveCamera(39, 1, 0.1, 260);
 const target = new THREE.Vector3(-4, 0, 0);
 const cameraOffset = new THREE.Vector3(0, 31, 35);
 const renderer = new THREE.WebGLRenderer({
@@ -22,8 +22,8 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
 
-const terrainWidth = 110;
-const terrainDepth = 76;
+const terrainWidth = 180;
+const terrainDepth = 130;
 const green = new THREE.Color();
 const groundMaterial = new THREE.MeshStandardMaterial({
   vertexColors: true,
@@ -64,7 +64,7 @@ function terrainHeight(x, z) {
 }
 
 function createTerrain() {
-  const geometry = new THREE.PlaneGeometry(terrainWidth, terrainDepth, 88, 62);
+  const geometry = new THREE.PlaneGeometry(terrainWidth, terrainDepth, 144, 104);
   const positions = geometry.attributes.position;
   const colors = [];
 
@@ -143,6 +143,7 @@ function addLights() {
 
   const sun = new THREE.DirectionalLight(0xffedce, 2.25);
   sun.position.set(-22, 38, 27);
+  sun.target.position.set(target.x, target.y, target.z);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.left = -48;
@@ -150,11 +151,11 @@ function addLights() {
   sun.shadow.camera.top = 48;
   sun.shadow.camera.bottom = -48;
   sun.shadow.normalBias = 0.035;
-  scene.add(sun);
+  scene.add(sun, sun.target);
+  return sun;
 }
 
-function addRoad() {
-  const points = [
+function addRoad(route = [
     [-31, -8],
     [-24, -4],
     [-16, -1],
@@ -164,7 +165,10 @@ function addRoad() {
     [18, -4],
     [28, -5],
     [36, -3],
-  ].map(([x, z]) => new THREE.Vector3(x, terrainHeight(x, z) + 0.035, z));
+  ]) {
+  const points = route.map(
+    ([x, z]) => new THREE.Vector3(x, terrainHeight(x, z) + 0.035, z),
+  );
   const path = new THREE.CatmullRomCurve3(points);
   const vertices = [];
   const indices = [];
@@ -289,12 +293,11 @@ function addTree(x, z, scale = 1) {
     [0, 3.25 * scale, 0],
     1,
   );
+  return tree;
 }
 
-function addBarn() {
+function addBarn(x = -14, z = -9, scale = 1) {
   const barn = new THREE.Group();
-  const x = -14;
-  const z = -9;
   placeAtGround(barn, x, z);
 
   const red = material(0xb95242);
@@ -341,6 +344,7 @@ function addBarn() {
   const siloX = -4.25;
   addCylinder(barn, 1.08, 1.18, 4.3, 0xd7d3c4, [siloX, 2.15, -0.6], 14);
   addCylinder(barn, 0.01, 1.12, 0.9, 0x9d6652, [siloX, 4.72, -0.6], 14);
+  barn.scale.setScalar(scale);
 }
 
 function addCottage() {
@@ -365,15 +369,55 @@ function addCottage() {
   addBox(house, [0.75, 1.65, 0.75], 0x9e5d48, [1.8, 5.05, -0.7]);
 }
 
-function addPond() {
-  const x = -1;
-  const z = 9;
+function addWindmill(x, z) {
+  const mill = new THREE.Group();
+  placeAtGround(mill, x, z);
+  addCylinder(mill, 1.35, 1.9, 7.6, 0xe2d2ab, [0, 3.8, 0], 14);
+  const roof = addMesh(
+    new THREE.ConeGeometry(1.65, 1.5, 10),
+    material(0x87513d),
+    mill,
+  );
+  roof.position.set(0, 8.15, 0);
+
+  const door = addBox(mill, [0.85, 1.55, 0.13], 0x795b43, [0, 0.8, 1.43]);
+  door.castShadow = false;
+  const sails = new THREE.Group();
+  sails.position.set(0, 6.2, 1.48);
+  mill.add(sails);
+  addSphere(sails, [0.35, 0.35, 0.25], 0x806044, [0, 0, 0], 1);
+  for (let i = 0; i < 4; i += 1) {
+    const angle = (i / 4) * Math.PI * 2;
+    const sail = addBox(
+      sails,
+      [0.3, 2.7, 0.12],
+      0xf0e3c2,
+      [Math.sin(angle) * 1.1, Math.cos(angle) * 1.1, 0],
+    );
+    sail.rotation.z = -angle;
+  }
+}
+
+function addCoop(x, z) {
+  const coop = new THREE.Group();
+  placeAtGround(coop, x, z);
+  addBox(coop, [5.1, 2.8, 4], 0xe7d59f, [0, 1.4, 0]);
+  const leftRoof = addBox(coop, [3, 0.24, 4.5], 0x9b5544, [-1, 3.2, 0]);
+  leftRoof.rotation.z = 0.62;
+  const rightRoof = addBox(coop, [3, 0.24, 4.5], 0x9b5544, [1, 3.2, 0]);
+  rightRoof.rotation.z = -0.62;
+  addBox(coop, [1, 1.6, 0.14], 0x795b43, [0.55, 0.8, 2.06]);
+  addBox(coop, [0.65, 0.5, 0.14], 0xa9d9dc, [-1.4, 1.75, 2.06]);
+  addBox(coop, [0.1, 0.58, 0.08], 0xf2e5c4, [-1.4, 1.75, 2.15]);
+}
+
+function addPond(x = -1, z = 9, scale = 1) {
   const shoreline = addMesh(
     new THREE.CircleGeometry(1, 48),
     material(0xb3a174),
   );
   shoreline.rotation.x = -Math.PI / 2;
-  shoreline.scale.set(4.4, 3.1, 1);
+  shoreline.scale.set(4.4 * scale, 3.1 * scale, 1);
   placeAtGround(shoreline, x, z, 0.015);
 
   const water = addMesh(
@@ -385,7 +429,7 @@ function addPond() {
     }),
   );
   water.rotation.x = -Math.PI / 2;
-  water.scale.set(4.05, 2.78, 1);
+  water.scale.set(4.05 * scale, 2.78 * scale, 1);
   placeAtGround(water, x, z, 0.04);
 
   for (const [dx, dz, radius] of [
@@ -397,8 +441,12 @@ function addPond() {
       material(0xc7e9dc, 0.45),
     );
     ripple.rotation.x = Math.PI / 2;
-    ripple.position.set(x + dx, terrainHeight(x + dx, z + dz) + 0.07, z + dz);
-    ripple.scale.set(1.25, 0.78, 1);
+    ripple.position.set(
+      x + dx * scale,
+      terrainHeight(x + dx * scale, z + dz * scale) + 0.07,
+      z + dz * scale,
+    );
+    ripple.scale.set(1.25 * scale, 0.78 * scale, 1);
     ripple.castShadow = false;
   }
 }
@@ -445,19 +493,21 @@ function addGarden() {
   }
 }
 
-function addFieldRows() {
+function addFieldRows(centerX = 2, baseZ = 17, rowCount = 5, columnCount = 13, rowSpacing = 1.35) {
   const soil = material(0x987044);
   const crop = material(0x72974a);
-  for (let row = 0; row < 5; row += 1) {
-    const z = 17 + row * 1.35;
+  const startX = centerX - ((columnCount - 1) * 0.82) / 2;
+  const fieldWidth = (columnCount - 1) * 0.82 + 0.9;
+  for (let row = 0; row < rowCount; row += 1) {
+    const z = baseZ + row * rowSpacing;
     addBox(
       scene,
-      [11, 0.12, 0.42],
+      [fieldWidth, 0.12, 0.42],
       soil,
-      [2, terrainHeight(2, z) + 0.1, z],
+      [centerX, terrainHeight(centerX, z) + 0.1, z],
     );
-    for (let col = 0; col < 13; col += 1) {
-      const x = -3 + col * 0.82;
+    for (let col = 0; col < columnCount; col += 1) {
+      const x = startX + col * 0.82;
       addCylinder(
         scene,
         0.025,
@@ -477,6 +527,9 @@ function addRocks() {
     [34, 15, 0.9],
     [-11, 25, 1.1],
     [35, -19, 1.25],
+    [-82, -4, 1.4],
+    [74, 46, 1.3],
+    [71, -47, 1.1],
   ]) {
     const rock = addSphere(
       scene,
@@ -493,9 +546,9 @@ function addGroundDetails() {
   const grass = material(0x6a9c54);
   const flowerColors = [0xe8c86b, 0xe3a49b, 0xf0e9ca];
 
-  for (let i = 0; i < 34; i += 1) {
-    const x = Math.sin(i * 83.1) * 35;
-    const z = Math.cos(i * 17.7) * 23;
+  for (let i = 0; i < 110; i += 1) {
+    const x = Math.sin(i * 83.1) * 76;
+    const z = Math.cos(i * 17.7) * 52;
     if ((x > 18 && z > 0) || (x > 20 && z < -10)) continue;
     const stem = addCylinder(
       scene,
@@ -517,6 +570,32 @@ function addGroundDetails() {
   }
 }
 
+function addOrchard() {
+  const fruits = [material(0xc95f48), material(0xe4b84f), material(0x8caa55)];
+  for (let row = 0; row < 4; row += 1) {
+    for (let column = 0; column < 5; column += 1) {
+      const x = -74 + column * 6.5;
+      const z = 8 + row * 7;
+      const scale = 0.78 + ((row + column) % 3) * 0.08;
+      const tree = addTree(x, z, scale);
+      for (let fruit = 0; fruit < 4; fruit += 1) {
+        const angle = (fruit / 4) * Math.PI * 2 + (row % 2) * 0.6;
+        addSphere(
+          tree,
+          [0.16 * scale, 0.16 * scale, 0.16 * scale],
+          fruits[(row + column + fruit) % fruits.length],
+          [
+            Math.cos(angle) * 0.95 * scale,
+            (2.65 + (fruit % 2) * 0.45) * scale,
+            Math.sin(angle) * 0.95 * scale,
+          ],
+          1,
+        ).castShadow = false;
+      }
+    }
+  }
+}
+
 const animalMaterials = {
   cream: material(0xf4eee0),
   charcoal: material(0x4c4942),
@@ -527,32 +606,44 @@ const animalMaterials = {
   beak: material(0xe49d48),
   red: material(0xc85f4d),
   darkLeg: material(0x655b4f),
+  horse: material(0x82563b),
+  mane: material(0x49392f),
+  goat: material(0x9a7758),
+  duck: material(0x8d8750),
 };
 
 function addAnimal(kind, x, z, phase) {
   const root = new THREE.Group();
   scene.add(root);
+  const isBird = kind === "chicken" || kind === "duck";
+  const bodyHeight = isBird ? 0.55 : kind === "horse" ? 1.18 : 0.95;
   const body = new THREE.Group();
-  body.position.y = kind === "chicken" ? 0.55 : 0.95;
+  body.position.y = bodyHeight;
   root.add(body);
 
   const legs = [];
-  const legCount = kind === "chicken" ? 2 : 4;
-  const legXs = kind === "chicken" ? [-0.23, 0.23] : [-0.42, 0.42, -0.42, 0.42];
-  const legZs = kind === "chicken" ? [-0.08, -0.08] : [-0.34, -0.34, 0.34, 0.34];
-  const legMaterial = kind === "chicken" ? animalMaterials.beak : animalMaterials.darkLeg;
+  const legHeight = isBird ? 0.31 : kind === "horse" ? 0.82 : 0.61;
+  const legPivotHeight = isBird ? 0.1 : kind === "horse" ? 0.63 : 0.48;
+  const legCount = isBird ? 2 : 4;
+  const legXs = isBird ? [-0.23, 0.23] : [-0.42, 0.42, -0.42, 0.42];
+  const legZs = isBird ? [-0.08, -0.08] : [-0.34, -0.34, 0.34, 0.34];
+  const legMaterial = isBird
+    ? animalMaterials.beak
+    : kind === "horse"
+      ? animalMaterials.mane
+      : animalMaterials.darkLeg;
 
   for (let i = 0; i < legCount; i += 1) {
     const pivot = new THREE.Group();
-    pivot.position.set(legXs[i], kind === "chicken" ? 0.1 : 0.48, legZs[i]);
+    pivot.position.set(legXs[i], legPivotHeight, legZs[i]);
     root.add(pivot);
     addCylinder(
       pivot,
-      kind === "chicken" ? 0.045 : 0.085,
-      kind === "chicken" ? 0.055 : 0.11,
-      kind === "chicken" ? 0.31 : 0.61,
+      isBird ? 0.045 : 0.085,
+      isBird ? 0.055 : 0.11,
+      legHeight,
       legMaterial,
-      [0, kind === "chicken" ? -0.13 : -0.3, 0],
+      [0, -legHeight / 2, 0],
       7,
     );
     legs.push(pivot);
@@ -597,6 +688,47 @@ function addAnimal(kind, x, z, phase) {
       body,
     );
     tail.position.set(0, 0.18, -0.65);
+  } else if (kind === "goat") {
+    addSphere(body, [0.82, 0.55, 0.68], animalMaterials.goat, [0, 0, 0]);
+    addSphere(body, [0.34, 0.37, 0.36], animalMaterials.brown, [0, 0.26, 0.56]);
+    addSphere(body, [0.22, 0.22, 0.18], animalMaterials.cream, [0, 0.08, 0.86]);
+    addSphere(body, [0.07, 0.08, 0.04], 0x332d28, [-0.14, 0.38, 0.84], 1);
+    addSphere(body, [0.07, 0.08, 0.04], 0x332d28, [0.14, 0.38, 0.84], 1);
+    for (const side of [-1, 1]) {
+      const horn = addMesh(
+        new THREE.ConeGeometry(0.1, 0.48, 7),
+        material(0xe0d4b8),
+        body,
+      );
+      horn.position.set(side * 0.19, 0.7, 0.48);
+      horn.rotation.z = side * -0.2;
+      addSphere(body, [0.28, 0.1, 0.13], animalMaterials.goat, [side * 0.39, 0.27, 0.52], 1);
+    }
+    addSphere(body, [0.11, 0.16, 0.12], animalMaterials.brown, [0, -0.22, 0.7], 1);
+  } else if (kind === "horse") {
+    addSphere(body, [1.02, 0.58, 0.72], animalMaterials.horse, [0, 0, 0]);
+    const neck = addSphere(body, [0.34, 0.68, 0.36], animalMaterials.horse, [0, 0.48, 0.48]);
+    neck.rotation.x = -0.25;
+    addSphere(body, [0.36, 0.41, 0.34], animalMaterials.horse, [0, 0.9, 0.72]);
+    addSphere(body, [0.27, 0.2, 0.25], 0xc28b69, [0, 0.69, 1]);
+    for (const side of [-1, 1]) {
+      addSphere(body, [0.07, 0.07, 0.04], 0x302a25, [side * 0.17, 0.96, 0.98], 1);
+      const ear = addMesh(
+        new THREE.ConeGeometry(0.12, 0.42, 7),
+        animalMaterials.horse,
+        body,
+      );
+      ear.position.set(side * 0.19, 1.3, 0.64);
+      ear.rotation.z = side * -0.18;
+      addSphere(body, [0.16, 0.27, 0.18], animalMaterials.mane, [side * 0.22, 0.51, 0.55], 1);
+    }
+    const tail = addMesh(
+      new THREE.ConeGeometry(0.19, 0.8, 8),
+      animalMaterials.mane,
+      body,
+    );
+    tail.position.set(0, -0.02, -0.72);
+    tail.rotation.x = -0.28;
   } else if (kind === "sheep") {
     const woolPositions = [
       [0, 0, 0],
@@ -621,6 +753,15 @@ function addAnimal(kind, x, z, phase) {
     addSphere(body, [0.075, 0.07, 0.035], 0x302d29, [-0.13, 0.17, 0.87], 1);
     addSphere(body, [0.075, 0.07, 0.035], 0x302d29, [0.13, 0.17, 0.87], 1);
     addSphere(body, [0.11, 0.09, 0.07], animalMaterials.pink, [0, -0.1, 0.9], 1);
+  } else if (kind === "duck") {
+    addSphere(body, [0.46, 0.43, 0.58], animalMaterials.duck, [0, 0, 0]);
+    addSphere(body, [0.28, 0.28, 0.29], 0xaaa05f, [0, 0.3, 0.4]);
+    addSphere(body, [0.23, 0.15, 0.2], animalMaterials.beak, [0, 0.2, 0.66], 1);
+    addSphere(body, [0.055, 0.065, 0.04], 0x332d28, [-0.11, 0.35, 0.64], 1);
+    addSphere(body, [0.055, 0.065, 0.04], 0x332d28, [0.11, 0.35, 0.64], 1);
+    for (const side of [-1, 1]) {
+      addSphere(body, [0.29, 0.12, 0.28], 0x716d45, [side * 0.34, 0.02, -0.02], 1);
+    }
   } else {
     addSphere(body, [0.42, 0.46, 0.5], animalMaterials.gold, [0, 0, 0]);
     addSphere(body, [0.29, 0.3, 0.28], 0xf0d17e, [0, 0.34, 0.31]);
@@ -640,31 +781,55 @@ function addAnimal(kind, x, z, phase) {
     root,
     body,
     legs,
+    bodyHeight,
     x,
     z,
     phase,
-    speed: kind === "chicken" ? 0.65 : 0.35,
-    travel: kind === "chicken" ? 1.2 : 1.5,
+    speed: isBird ? 0.65 : kind === "horse" ? 0.26 : 0.35,
+    travel: isBird ? 1.2 : 1.5,
   };
-  root.scale.setScalar(kind === "chicken" ? 1.28 : 1.16);
+  root.scale.setScalar(
+    kind === "horse" ? 1.2 : kind === "goat" || kind === "duck" ? 1.1 : isBird ? 1.28 : 1.16,
+  );
   root.position.set(x, terrainHeight(x, z), z);
   return animal;
 }
 
 function populateFarm() {
   addRoad();
+  addRoad([[-29, -5], [-37, -12], [-45, -20], [-52, -30]]);
+  addRoad([[30, -3], [39, -8], [48, -16], [58, -25]]);
+  addRoad([[13, -2.3], [22, 10], [31, 24], [41, 39]]);
   addBarn();
+  addBarn(-53, -33, 0.78);
   addCottage();
+  addWindmill(58, -27);
+  addCoop(42, -23);
   addPond();
+  addPond(42, 42, 1.35);
   addGarden();
   addFieldRows();
+  addFieldRows(-53, -18, 6, 9, 1.4);
+  addFieldRows(52, 26, 8, 11, 1.35);
   addFence(-21, -13, -5, -13, 8);
   addFence(-21, -13, -21, -4, 5);
   addFence(-5, -13, -5, -4, 5);
+  addFence(-68, -51, -30, -51, 14);
+  addFence(-68, -51, -68, -28, 8);
+  addFence(-30, -51, -30, -28, 8);
+  addFence(-68, -28, -30, -28, 14);
+  addFence(31, -2, 52, -2, 8);
+  addFence(52, -2, 52, 15, 7);
+  addFence(52, 15, 31, 15, 8);
+  addFence(31, 15, 31, -2, 7);
   addRocks();
   addGroundDetails();
+  addOrchard();
 
   [
+    [-82, -40, 1.2],
+    [-76, -3, 1.1],
+    [-41, -56, 1.4],
     [-43, -20, 1.3],
     [-36, 4, 1.1],
     [-32, 23, 1.4],
@@ -674,20 +839,45 @@ function populateFarm() {
     [39, -14, 1.4],
     [43, 4, 1.1],
     [38, 26, 1.5],
-    [18, 29, 1.2],
+    [45, 54, 1.2],
+    [64, 16, 1.4],
+    [77, -1, 1.3],
+    [71, -39, 1.5],
+    [29, 58, 1.3],
+    [-16, 56, 1.4],
     [-17, 27, 1.4],
   ].forEach(([x, z, scale]) => addTree(x, z, scale));
 
   return [
-    addAnimal("cow", -15, 0, 0.4),
-    addAnimal("pig", 8, 4, 1.7),
-    addAnimal("sheep", -4, -5, 2.9),
-    addAnimal("chicken", 17, -1, 4.1),
-    addAnimal("chicken", 20, 1.2, 5.3),
-  ];
+    ["cow", -15, 0],
+    ["cow", -20, 2],
+    ["cow", 36, 4],
+    ["cow", 40, 7],
+    ["pig", 8, 4],
+    ["pig", 5, 8],
+    ["pig", -44, 12],
+    ["sheep", -4, -5],
+    ["sheep", -7, -7],
+    ["sheep", -50, -37],
+    ["sheep", -47, -39],
+    ["chicken", 17, -1],
+    ["chicken", 20, 1.2],
+    ["chicken", 23, 3],
+    ["chicken", 39, -22],
+    ["chicken", 42, -20],
+    ["goat", -60, -37],
+    ["goat", -56, -34],
+    ["goat", -52, -39],
+    ["horse", -38, -44],
+    ["horse", -33, -42],
+    ["duck", 37, 39],
+    ["duck", 41, 42],
+    ["duck", 45, 39],
+    ["duck", 47, 43],
+  ].map(([kind, x, z], index) => addAnimal(kind, x, z, index * 1.37));
 }
 
-addLights();
+const sunLight = addLights();
 createTerrain();
 const animals = populateFarm();
 
@@ -695,6 +885,9 @@ function updateCamera() {
   camera.position.copy(target).add(cameraOffset);
   camera.lookAt(target);
   camera.updateMatrixWorld();
+  sunLight.position.set(target.x - 22, target.y + 38, target.z + 27);
+  sunLight.target.position.copy(target);
+  sunLight.target.updateMatrixWorld();
 }
 
 updateCamera();
@@ -717,8 +910,8 @@ portraitPhone.addEventListener("change", updateAnimationLoop);
 let drag;
 const right = new THREE.Vector3();
 const screenUpOnGround = new THREE.Vector3();
-const maxPanX = 22;
-const maxPanZ = 12;
+const maxPanX = 60;
+const maxPanZ = 40;
 
 canvas.addEventListener("pointerdown", (event) => {
   if (event.button !== 0) return;
@@ -773,9 +966,7 @@ function animate(timestamp) {
     animal.root.position.z = animal.z + Math.sin(stride * 0.7) * animal.travel * 0.5;
     animal.root.position.y = terrainHeight(animal.root.position.x, animal.root.position.z);
     animal.root.rotation.y = Math.cos(stride) * 0.18;
-    animal.body.position.y =
-      (animal.legs.length === 2 ? 0.55 : 0.95) +
-      Math.abs(Math.sin(stride * 2)) * 0.045;
+    animal.body.position.y = animal.bodyHeight + Math.abs(Math.sin(stride * 2)) * 0.045;
     animal.legs.forEach((leg, index) => {
       leg.rotation.x = Math.sin(stride * 3 + index * Math.PI) * 0.14;
     });
