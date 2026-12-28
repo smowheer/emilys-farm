@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fff8e8">
+    <meta name="description" content="A gentle little farm to explore with wandering animals.">
+    <title>Emily's Farm</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <main class="farm-app">
+      <header class="intro">
+        <p class="eyebrow">A little place to explore</p>
+        <h1>Emily's Farm</h1>
+        <p class="welcome">Take your time. The animals are happy to see you!</p>
+      </header>
+
+      <section class="farm" aria-label="Farm scene">
+        <svg
+          id="farm-scene"
+          class="farm-scene"
+          viewBox="0 0 1600 900"
+          role="group"
+          tabindex="0"
+          aria-labelledby="scene-title scene-description"
+          aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
+        >
+          <title id="scene-title">A sunny farm with wandering animals</title>
+          <desc id="scene-description">A colorful farm with a red barn, cottage, pond, garden, trees, a cow, pig, sheep, and chickens. Drag the scene or use the arrow keys to explore.</desc>
+
+          <defs>
+            <linearGradient id="sky" x2="0" y2="1">
+              <stop stop-color="#9edcf1"/>
+              <stop offset="1" stop-color="#d8f3f5"/>
+            </linearGradient>
+            <linearGradient id="pond" x2="0" y2="1">
+              <stop stop-color="#84d6dc"/>
+              <stop offset="1" stop-color="#4bb4c2"/>
+            </linearGradient>
+            <pattern id="barn-boards" width="32" height="32" patternUnits="userSpaceOnUse">
+              <path d="M4 0v32M28 0v32" stroke="#b94e3d" stroke-width="3" opacity=".45"/>
+            </pattern>
+          </defs>
+
+          <rect width="2400" height="1350" fill="url(#sky)"/>
+          <circle cx="2110" cy="170" r="77" fill="#ffda74"/>
+          <g fill="#fffdf1" opacity=".92">
+            <path d="M160 205c12-48 83-53 104-10 34-28 91-5 91 39 0 29-24 47-57 47H155c-48 0-58-55-20-76 8-4 16-2 25 0Z"/>
+            <path d="M1030 150c10-38 67-44 84-8 26-23 74-5 74 31 0 24-19 38-47 38h-116c-39 0-47-44-16-61 7-3 13-2 21 0Z"/>
+          </g>
+          <path d="M0 495c205-129 397-67 587-12 180 52 319 1 477-76 190-93 363-35 522 25 247 93 523 41 814-65v983H0Z" fill="#a8d98c"/>
+          <path d="M0 575c237-62 448-24 643 33 218 63 394 40 583-14 239-69 464-73 694 1 184 58 328 40 480-10v765H0Z" fill="#86c96e"/>
+          <path d="M0 824c259-81 465-58 664 4 200 63 435 83 651 5 249-90 493-57 690 17 166 62 289 63 395 31v469H0Z" fill="#73bd62"/>
+          <path d="M0 1021c245-48 422-13 620 40 271 73 491 29 713-36 247-71 492-48 702 20 154 50 261 48 365 23v282H0Z" fill="#68b359"/>
+
+          <g fill="#fff8df" stroke="#ddc991" stroke-width="9">
+            <path d="M230 1350c113-90 117-187 225-217 124-34 180 31 293 3 114-28 195-145 317-108 110 34 134 107 279 119 121 10 227-72 340-34 118 39 136 127 252 153l-23 84Z"/>
+          </g>
+          <path d="M0 1170c178-108 336-65 464 13 126 78 252 92 390 20 142-75 253-71 375-16 154 70 309 54 458-8 193-81 392-32 520 45 69 42 136 59 193 59v67H0Z" fill="#f3e7bf"/>
+          <path d="M0 1228c182-76 339-42 475 22 138 65 262 66 395-5 121-65 241-62 364-9 159 69 318 39 462-17 190-74 388-17 528 45 70 31 131 43 176 39v47H0Z" fill="#ead9a7"/>
+
+          <g aria-hidden="true">
+            <path d="M245 569h426v334H245Z" fill="#d95d49" stroke="#854533" stroke-width="12"/>
+            <path d="M223 577 458 392l236 185Z" fill="#a84f3e" stroke="#854533" stroke-width="14" stroke-linejoin="round"/>
+            <path d="M245 569h426v334H245Z" fill="url(#barn-boards)"/>
+            <path d="M374 690 458 615l84 75v213H374Z" fill="#f5d477" stroke="#854533" stroke-width="11"/>
+            <path d="M392 696l66-58 66 58v196H392Z" fill="#bc5140" stroke="#854533" stroke-width="9"/>
+            <path d="m402 689 55 48 56-48M457 737v146" fill="none" stroke="#f4d378" stroke-width="10" stroke-linecap="round"/>
+            <path d="M286 623h58v64h-58Z" fill="#c6edf0" stroke="#854533" stroke-width="9"/>
+            <path d="M315 624v63m-28-32h57" stroke="#854533" stroke-width="7"/>
+            <path d="M579 623h58v64h-58Z" fill="#c6edf0" stroke="#854533" stroke-width="9"/>
+            <path d="M608 624v63m-28-32h57" stroke="#854533" stroke-width="7"/>
+            <path d="M274 548 458 402l184 146Z" fill="#bf5744"/>
+            <path d="M458 402v139" stroke="#9e4537" stroke-width="10"/>
+            <path d="M710 665h100v238H710Z" fill="#e8e2d2" stroke="#9c7d5e" stroke-width="10"/>
+            <path d="M697 669h126l-18-42h-91Z" fill="#bd604b" stroke="#9c7d5e" stroke-width="9"/>
+          </g>
+
+          <g aria-hidden="true">
+            <path d="M1250 493h320v260h-320Z" fill="#f7d88e" stroke="#9c704b" stroke-width="12"/>
+            <path d="m1219 506 188-157 194 157Z" fill="#b85d4d" stroke="#89503f" stroke-width="14" stroke-linejoin="round"/>
+            <path d="M1372 603h89v150h-89Z" fill="#8a6148" stroke="#89503f" stroke-width="10"/>
+            <circle cx="1440" cy="679" r="6" fill="#f6db8e"/>
+            <path d="M1278 562h60v61h-60Z" fill="#b6e4e6" stroke="#9c704b" stroke-width="8"/>
+            <path d="M1308 564v57m-28-29h57" stroke="#9c704b" stroke-width="6"/>
+            <path d="M1490 562h53v61h-53Z" fill="#b6e4e6" stroke="#9c704b" stroke-width="8"/>
+            <path d="M1517 564v57m-24-29h51" stroke="#9c704b" stroke-width="6"/>
+            <path d="M1374 378v-59h73v118" fill="#e6c47b" stroke="#89503f" stroke-width="10"/>
+            <path d="M1350 435h115" stroke="#89503f" stroke-width="9"/>
+          </g>
+
+          <g aria-hidden="true">
+            <path d="M966 679c60-41 179-41 239 4 45 34 72 112 56 160-18 54-105 83-183 67-88-18-163-77-166-142-1-36 17-70 54-89Z" fill="url(#pond)" stroke="#4f9a80" stroke-width="12"/>
+            <path d="M1012 745c47-23 120-22 164 0m-178 55c34-16 69-17 98-8" fill="none" stroke="#d4f4e7" stroke-width="10" stroke-linecap="round" opacity=".8"/>
+            <ellipse cx="153" cy="1008" rx="162" ry="76" fill="#f1c96e" transform="rotate(-12 153 1008)"/>
+            <ellipse cx="153" cy="1008" rx="146" ry="58" fill="#84c95c" transform="rotate(-12 153 1008)"/>
+            <path d="M45 978v-47m52 36v-45m53 39v-46m54 45v-43m53 42v-42" stroke="#fff4cc" stroke-width="8" stroke-linecap="round"/>
+          </g>
+
+          <g aria-hidden="true" fill="#477c46">
+            <path d="M115 547c-63-7-85-60-61-102-37-40-7-96 43-94-1-61 86-86 117-35 42-32 108 1 97 55 55 25 41 97-10 111 15 43-38 84-83 62-27 31-76 26-103 3Z"/>
+            <path d="M883 436c-61-10-73-67-40-102-22-47 18-88 60-77 12-55 85-65 107-20 47-20 95 19 75 63 46 32 22 88-26 91-3 49-56 70-89 42-33 26-69 25-87 3Z"/>
+            <path d="M1772 492c-58-11-69-62-39-95-20-43 17-81 56-71 11-50 79-60 99-18 43-19 88 17 70 58 42 29 20 80-24 83-3 45-52 64-82 38-30 24-64 23-80 5Z"/>
+            <path d="M2161 665c-56-9-67-59-38-90-20-42 16-78 54-68 11-48 77-57 97-17 42-18 85 17 67 56 41 29 19 78-23 81-3 43-51 62-79 37-29 23-62 22-78 4Z"/>
+          </g>
+          <g fill="#9c6845" aria-hidden="true">
+            <path d="M176 516h33v153h-33Z"/><path d="M934 414h29v159h-29Z"/>
+            <path d="M1818 470h29v165h-29Z"/><path d="M2198 640h28v164h-28Z"/>
+          </g>
+          <g fill="#f8c56d" aria-hidden="true">
+            <circle cx="122" cy="481" r="10"/><circle cx="245" cy="443" r="9"/><circle cx="1067" cy="384" r="8"/>
+            <circle cx="1790" cy="426" r="10"/><circle cx="2193" cy="593" r="9"/>
+          </g>
+
+          <g fill="#f4ddaa" stroke="#a58252" stroke-width="8" aria-hidden="true">
+            <path d="M79 882v169m0-128h197m0-42v169m-197-88h197"/>
+            <path d="M805 928v147m0-108h229m0-41v149m-229-75h229"/>
+            <path d="M1630 882v158m0-119h204m0-39v158m-204-79h204"/>
+          </g>
+
+          <g class="animal wander wander--cow" transform="translate(0 0)" aria-label="Cow wandering by the barn">
+            <ellipse cx="807" cy="800" rx="95" ry="60" fill="#fff8e9" stroke="#6b5b4c" stroke-width="8"/>
+            <path d="M766 754c-19 8-33 31-21 45 13 15 44 14 53-4 8-16-12-47-32-41Zm76 43c-20 4-23 28-8 39 17 13 40 3 39-16-1-15-17-26-31-23Z" fill="#51483f"/>
+            <path d="M874 778c34-31 70-10 67 24-2 26-20 39-51 35l-25-3Z" fill="#fff8e9" stroke="#6b5b4c" stroke-width="8"/>
+            <path d="m889 774-4-25 24 16m24 7 11-24 9 31" fill="#f2bc9e" stroke="#6b5b4c" stroke-width="7" stroke-linejoin="round"/>
+            <ellipse cx="903" cy="820" rx="23" ry="16" fill="#f2aaa0"/>
+            <circle cx="902" cy="816" r="3" fill="#6b5146"/><circle cx="916" cy="816" r="3" fill="#6b5146"/>
+            <circle cx="899" cy="792" r="5" fill="#413a34"/><circle cx="922" cy="792" r="5" fill="#413a34"/>
+            <path d="M757 849v37m45-27v27m66-31v31m29-44v44" stroke="#6b5b4c" stroke-width="12" stroke-linecap="round"/>
+            <path d="M715 789c-30-4-34 20-20 30" fill="none" stroke="#6b5b4c" stroke-width="7" stroke-linecap="round"/>
+          </g>
+
+          <g class="animal wander wander--pig" aria-label="Pig wandering beside the garden">
+            <ellipse cx="1640" cy="832" rx="69" ry="49" fill="#f6b6a7" stroke="#a66b5d" stroke-width="7"/>
+            <path d="m1594 797-12-33 35 17m43 12 17-32 19 37" fill="#f6b6a7" stroke="#a66b5d" stroke-width="7" stroke-linejoin="round"/>
+            <ellipse cx="1697" cy="836" rx="30" ry="23" fill="#ed958d"/>
+            <ellipse cx="1689" cy="834" rx="4" ry="7" fill="#a66b5d"/><ellipse cx="1705" cy="834" rx="4" ry="7" fill="#a66b5d"/>
+            <circle cx="1665" cy="810" r="5" fill="#4d403b"/>
+            <path d="M1603 870v25m48-19v19" stroke="#a66b5d" stroke-width="10" stroke-linecap="round"/>
+            <path d="M1573 825c-24-10-27 12-8 19" fill="none" stroke="#a66b5d" stroke-width="6" stroke-linecap="round"/>
+          </g>
+
+          <g class="animal wander wander--sheep" aria-label="Sheep strolling near the pond">
+            <g fill="#fff8e8" stroke="#d5c7a8" stroke-width="6">
+              <circle cx="1176" cy="884" r="31"/><circle cx="1211" cy="868" r="35"/><circle cx="1248" cy="884" r="32"/>
+              <circle cx="1195" cy="904" r="33"/><circle cx="1231" cy="907" r="30"/>
+            </g>
+            <path d="M1252 873c29-24 51-4 48 19-2 20-20 29-43 23l-19-6Z" fill="#efb6a0" stroke="#86665b" stroke-width="6"/>
+            <circle cx="1275" cy="884" r="4" fill="#493e3a"/>
+            <path d="M1187 926v20m38-18v18" stroke="#846c5a" stroke-width="9" stroke-linecap="round"/>
+          </g>
+
+          <g class="animal wander wander--chicken" aria-label="Chicken pecking by the cottage">
+            <ellipse cx="1858" cy="945" rx="38" ry="31" fill="#fff0bd" stroke="#a8844f" stroke-width="6"/>
+            <circle cx="1880" cy="917" r="21" fill="#fff0bd" stroke="#a8844f" stroke-width="6"/>
+            <path d="m1875 895 7-15 8 15m3 2 11-11 3 17" fill="#e86e58" stroke="#bd5949" stroke-width="4" stroke-linejoin="round"/>
+            <path d="m1898 919 22 8-22 8" fill="#e7a34e"/>
+            <circle cx="1885" cy="915" r="4" fill="#51453b"/>
+            <path d="m1839 970-8 17m36-16 2 17" stroke="#a8844f" stroke-width="6" stroke-linecap="round"/>
+            <path d="M1820 945h-15m15 7h-13" stroke="#e0b15b" stroke-width="4" stroke-linecap="round"/>
+          </g>
+
+          <g class="animal wander wander--chick" aria-label="Little chick following the chicken">
+            <ellipse cx="1940" cy="1002" rx="25" ry="20" fill="#ffe59a" stroke="#a8844f" stroke-width="5"/>
+            <circle cx="1956" cy="985" r="14" fill="#ffe59a" stroke="#a8844f" stroke-width="4"/>
+            <path d="m1968 985 15 6-15 6" fill="#e7a34e"/>
+            <circle cx="1960" cy="982" r="3" fill="#51453b"/>
+            <path d="m1930 1018-5 11m24-10 1 10" stroke="#a8844f" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </section>
+
+      <nav class="pan-controls" aria-label="Move around the farm">
+        <button type="button" data-pan="up" aria-label="Look up" title="Look up">↑</button>
+        <div class="pan-row">
+          <button type="button" data-pan="left" aria-label="Look left" title="Look left">←</button>
+          <button type="button" data-pan="down" aria-label="Look down" title="Look down">↓</button>
+          <button type="button" data-pan="right" aria-label="Look right" title="Look right">→</button>
+        </div>
+      </nav>
+      <p class="hint">Drag the farm, tap the arrows, or use your keyboard's arrow keys.</p>
+    </main>
+  </body>
+</html>

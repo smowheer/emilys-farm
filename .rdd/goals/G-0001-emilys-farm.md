@@ -1,0 +1,17 @@
+# G-0001: Explore a friendly farm
+
+Give very young children a calm, welcoming farm scene they can explore at
+their own pace on the web.
+
+## Success criteria
+
+- A child can see a colorful farm with animals that gently move around.
+- A child or caregiver can explore more of the farm by moving the viewpoint.
+- The experience is available at the project's GitHub Pages address without
+  installing software.
+
+## Requirements
+
+- [REQ-0001: Gentle farm scene](../requirements/REQ-0001-gentle-farm-scene.md)
+- [REQ-0002: Move around the farm](../requirements/REQ-0002-move-around-the-farm.md)
+- [REQ-0003: Publish the farm on GitHub Pages](../requirements/REQ-0003-github-pages.md)
