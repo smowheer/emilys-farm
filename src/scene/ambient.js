@@ -1,10 +1,12 @@
 // Small life in the air and on the water: butterflies, bees, birds, chimney
 // smoke, ripples and jumping fish.
 import * as THREE from "three";
-import { ballTemplate, createRandom, latheTemplate, prismTemplate } from "./geometry.js";
-import { WATER_LEVEL, barn, house, isFree, pens, plots, pond } from "./layout.js";
+import { ballTemplate, latheTemplate, prismTemplate } from "./geometry.js";
+import { FARM, WATER_LEVEL, curve, inside, isFree, plan, shoreDistance } from "./layout.js";
+import { createRandom, farmSeed } from "./random.js";
 
-const rand = createRandom(4242);
+const rand = createRandom(farmSeed + 4242);
+const { barn, house, pond } = plan;
 const range = (min, max) => min + rand() * (max - min);
 const choose = (list) => list[Math.floor(rand() * list.length)];
 const matrix = new THREE.Matrix4();
@@ -50,13 +52,13 @@ const flat = (color = "#ffffff") => new THREE.MeshLambertMaterial({ color, side:
 function createButterflies(scene) {
   const colors = ["#ff8a2b", "#ffd93b", "#6fb8ff", "#ff7fb5", "#ffffff", "#b98cff"];
   const wing = wingGeometry([[0, 0.05], [0.18, 0.3], [0.38, 0.24], [0.33, 0.02], [0.36, -0.2], [0.2, -0.28], [0, -0.08]]);
-  const count = 26;
+  const count = 44;
   const wings = instances(scene, wing, flat(), count * 2);
   const bodies = instances(scene, toGeometry(ballTemplate(0)), flat("#3a2a22"), count);
   const spots = [];
   while (spots.length < count) {
-    const x = range(-48, 52);
-    const z = range(-40, 44);
+    const x = range(FARM.minX, FARM.maxX);
+    const z = range(FARM.minZ, FARM.maxZ);
     if (isFree(x, z, 0.5)) spots.push([x, z]);
   }
   const all = spots.map(([x, z], i) => {
@@ -87,12 +89,21 @@ function createButterflies(scene) {
 }
 
 function createBees(scene) {
-  const homes = [[-22.6, 27], [-20.5, 27], [-18.4, 27]];
-  const count = 15;
+  const gardens = plan.meadows;
+  const count = gardens.length * 12;
   const bodies = instances(scene, toGeometry(ballTemplate(1)), flat("#ffc21f"), count);
   const stripes = instances(scene, toGeometry(latheTemplate([[1.04, -0.5], [1.04, 0.5]], 7)), flat("#3a2a1c"), count);
   const wings = instances(scene, toGeometry(ballTemplate(0)), flat("#f4fbff"), count);
-  const all = Array.from({ length: count }, (_, i) => ({ home: homes[i % 3], a: rand() * 40, x: range(-24, -15), z: range(29, 33), pace: range(0.1, 0.16) }));
+  const all = Array.from({ length: count }, (_, i) => {
+    const { bees, flowers } = gardens[i % gardens.length];
+    return {
+      home: [bees.x + ((i % 3) - 1) * 2.1, bees.z],
+      a: rand() * 40,
+      x: range(flowers.minX, flowers.maxX),
+      z: range(flowers.minZ, flowers.maxZ),
+      pace: range(0.1, 0.16),
+    };
+  });
   return (time) => {
     all.forEach((bee, i) => {
       const at = (s) => {
@@ -117,16 +128,17 @@ function createBees(scene) {
 
 function createBirds(scene) {
   const count = 7;
+  const start = rand() * 12;
   const wing = wingGeometry([[0, 0.18], [0.55, 0.22], [1.15, -0.12], [0.55, -0.12], [0, -0.16]]);
   const wings = instances(scene, wing, flat("#f7fbff"), count * 2, true);
   const bodies = instances(scene, toGeometry(ballTemplate(1)), flat("#ffffff"), count, true);
   return (time) => {
     // The flock crosses the farm on a wide loop.
-    const t = time * 0.085;
+    const t = time * 0.066;
     for (let i = 0; i < count; i += 1) {
       const row = Math.ceil(i / 2);
       const s = t - row * 0.022;
-      const loop = (k) => [Math.sin(k) * 46, Math.sin(k * 1.5 + 0.8) * 34];
+      const loop = (k) => [Math.sin(k + start) * 60, Math.sin((k + start) * 1.5 + 0.8) * 48];
       const [x, z] = loop(s);
       const [nx, nz] = loop(s + 0.01);
       const turn = Math.atan2(nx - x, nz - z);
@@ -191,8 +203,8 @@ function createRipples(scene, swimmers) {
     if (leap.wait < 0) {
       leap.wait = range(4, 9);
       leap.age = 0;
-      leap.x = pond.x + range(-4, 4);
-      leap.z = pond.z + range(-2.5, 3);
+      leap.x = pond.x + range(-3.6, 3.6);
+      leap.z = pond.z + range(-1.5, 2.6);
       leap.turn = rand() * 6.28;
       Object.assign(state[count - 1], { age: 0, x: leap.x, z: leap.z, top: 1.3 });
     }
@@ -215,7 +227,12 @@ function createRipples(scene, swimmers) {
 
 // Sparrows hop about on paths and roofs, pecking.
 function createSparrows(scene) {
-  const spots = [[1.5, -5.6, 0], [2.6, -4.2, 0], [-9, -6, 0], [13, -8.6, 0], [15, -9.4, 0], [30.6, 8, 0], [-27.6, 10, 0], [barn.x + 0.4, barn.z + 2.6, 8.5], [barn.x, barn.z + 3.6, 8.5], [house.x, house.z + 0.6, 6.55], [plots[0].x + 4, 6.4, 0], [pens.cows.minX + 6, pens.cows.minZ - 0.9, 0]];
+  const spots = [[barn.x + 0.4, barn.z + 2.6, 8.5], [barn.x, barn.z + 3.6, 8.5], [house.x, house.z + 0.6, 6.55], [barn.x + 1, barn.z + 9.9, 0], [barn.x + 3, barn.z + 9, 0]];
+  const roads = plan.paths.filter((path) => path.kind !== "spur").map((path) => curve(path.points, 6));
+  for (let i = 0; i < 300 && spots.length < 20; i += 1) {
+    const [x, z] = choose(choose(roads));
+    if (inside(FARM, x, z) && shoreDistance(x, z) > 2) spots.push([x, z, 0]);
+  }
   const bodies = instances(scene, toGeometry(ballTemplate(1)), flat("#a8703f"), spots.length, true);
   const heads = instances(scene, toGeometry(ballTemplate(1)), flat("#7d4a26"), spots.length);
   const beaks = instances(scene, toGeometry(latheTemplate([[1, 0], [0, 1]], 5)), flat("#ffb02e"), spots.length);

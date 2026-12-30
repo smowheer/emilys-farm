@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { createRandom } from "./geometry.js";
+import { createRandom } from "./random.js";
 
 // Shared by every material, so wind and drifting clouds stay in step.
 export const shared = {

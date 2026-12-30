@@ -12,7 +12,7 @@ state, or other game mechanics; children can simply watch and explore.
 
 ## Verification
 
-The farm areas are laid out in [`src/scene/layout.js`](../../src/scene/layout.js)
+The farm areas are planned in [`src/scene/plan.js`](../../src/scene/plan.js)
 and the roaming animals are placed in
 [`src/animals/herd.js`](../../src/animals/herd.js); the full-screen layout is in
 [`styles.css`](../../styles.css) and [`index.html`](../../index.html). Verified
