@@ -45,45 +45,6 @@ body {
   cursor: grabbing;
 }
 
-.rotate-prompt {
-  position: fixed;
-  z-index: 1;
-  display: none;
-  align-content: center;
-  justify-items: center;
-  gap: 18px;
-  padding:
-    max(24px, env(safe-area-inset-top))
-    max(24px, env(safe-area-inset-right))
-    max(24px, env(safe-area-inset-bottom))
-    max(24px, env(safe-area-inset-left));
-  background: linear-gradient(160deg, #f8f2d8, #e5f1d8);
-  color: #64734b;
-  text-align: center;
-  inset: 0;
-}
-
-.rotate-prompt svg {
-  width: 82px;
-  height: 82px;
-}
-
-.rotate-prompt p {
-  margin: 0;
-  font-size: clamp(1.2rem, 5vw, 1.8rem);
-  font-weight: 650;
-}
-
-@media (orientation: portrait) and (max-width: 900px) {
-  .rotate-prompt {
-    display: grid;
-  }
-
-  #farm-canvas {
-    visibility: hidden;
-  }
-}
-
 @media (hover: none) {
   #farm-canvas {
     cursor: default;
