@@ -9,8 +9,8 @@ their own pace on the web.
 - The farm is large enough to discover multiple areas and groups of different
   animals by panning around.
 - A child or caregiver can explore more of the farm by moving the viewpoint.
-- The farm fills a landscape-oriented phone screen without visible control
-  instructions.
+- The farm fills the phone screen in either orientation, without visible
+  browser controls or control instructions.
 - The experience is available at the project's GitHub Pages address without
   installing software.
 
@@ -19,3 +19,5 @@ their own pace on the web.
 - [REQ-0001: Gentle farm scene](../requirements/REQ-0001-gentle-farm-scene.md)
 - [REQ-0002: Move around the farm](../requirements/REQ-0002-move-around-the-farm.md)
 - [REQ-0003: Publish the farm on GitHub Pages](../requirements/REQ-0003-github-pages.md)
+- [REQ-0004: Fill the phone screen](../requirements/REQ-0004-fill-the-phone-screen.md)
+- [REQ-0005: Lively storybook look](../requirements/REQ-0005-lively-storybook-look.md)

@@ -90,11 +90,6 @@ function frameView() {
   updateCamera();
 }
 
-camera.aspect = window.innerWidth / Math.max(window.innerHeight, 1);
-frameView();
-
-const portraitPhone = window.matchMedia("(orientation: portrait) and (max-width: 900px)");
-
 function resize() {
   const width = window.innerWidth;
   const height = window.innerHeight;
@@ -106,7 +101,6 @@ function resize() {
 
 window.addEventListener("resize", resize);
 window.visualViewport?.addEventListener("resize", resize);
-portraitPhone.addEventListener("change", updateAnimationLoop);
 
 let drag;
 const right = new THREE.Vector3();
@@ -199,7 +193,7 @@ let animationFrame;
 let isAnimating = false;
 
 function updateAnimationLoop() {
-  const shouldAnimate = !document.hidden && !portraitPhone.matches;
+  const shouldAnimate = !document.hidden;
   if (shouldAnimate === isAnimating) return;
 
   isAnimating = shouldAnimate;
@@ -212,7 +206,7 @@ function updateAnimationLoop() {
 }
 
 document.addEventListener("visibilitychange", updateAnimationLoop);
-updateAnimationLoop();
+resize();
 
 if (import.meta.env.DEV) {
   window.__farm = {

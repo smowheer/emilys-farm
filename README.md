@@ -1,6 +1,6 @@
 # Emily's Farm
 
-A calm, full-screen 3D farm to explore in landscape orientation. The animals
+A calm, full-screen 3D farm to explore with a phone held either way. The animals
 wander on their own; drag with a finger on a phone or with the mouse on a
 computer. There are no scores, timers, or win states.
 
