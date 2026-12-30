@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { createRandom } from "./geometry.js";
+import { createRandom } from "./random.js";
 import { enliven, shared, CLOUDS } from "./materials.js";
-import { GROUND, WATER_LEVEL, curve, groundHeight, house, paths, pens, plots, shoreDistance } from "./layout.js";
+import { FARM, GROUND, WATER_LEVEL, curve, groundHeight, inside, plan, shoreDistance } from "./layout.js";
 
 const width = GROUND.maxX - GROUND.minX;
 const depth = GROUND.maxZ - GROUND.minZ;
@@ -94,7 +94,7 @@ function paintMask() {
   const soil = `rgb(0,${level},0)`;
   const lawn = `rgb(0,0,${level})`;
 
-  for (const path of paths) {
+  for (const path of plan.paths) {
     const line = curve(path.points, 6);
     for (let i = 0; i < steps; i += 1) {
       c.strokeStyle = red;
@@ -120,18 +120,10 @@ function paintMask() {
       c.fillRect(x - w / 2 - grow, z - d / 2 - grow, w + grow * 2, d + grow * 2);
     }
   };
-  for (const plot of plots) field(soil, plot.x, plot.z, 6.4, 6.4);
-  patch(red, 12, -10.4, 6.2, 2.7);
-  patch(red, 37, -14.4, 3.4, 2.6);
-  patch(red, 0.6, -4.4, 4.2, 3);
-  patch(red, 39.5, -34.5, 3.4, 2.4);
-  patch(soil, 40.2, 7.4, 3.3, 2.6);
-  patch(soil, 24, 2.6, 1.8, 1.3);
-  patch(soil, -34.5, 1.6, 1.5, 1.1);
-  patch(red, -45, -28.5, 3, 1.7);
-  field(lawn, house.x, -15.8, 17, 13.6);
-  for (const pen of Object.values(pens)) {
-    field(lawn, (pen.minX + pen.maxX) / 2, (pen.minZ + pen.maxZ) / 2, pen.maxX - pen.minX, pen.maxZ - pen.minZ);
+  for (const plot of plan.plots) field(soil, plot.x, plot.z, 6.4, 6.4);
+  for (const { kind, x, z, rx, rz } of plan.patches) {
+    if (kind === "pen") field(lawn, x, z, rx * 2, rz * 2);
+    else patch({ dirt: red, soil, lawn }[kind], x, z, rx, rz);
   }
 
   const texture = new THREE.CanvasTexture(canvas);
@@ -142,22 +134,6 @@ function paintMask() {
 }
 
 export function createGround(scene) {
-  const columns = Math.round(width / 1.05);
-  const rows = Math.round(depth / 1.05);
-  const geometry = new THREE.PlaneGeometry(width, depth, columns, rows);
-  geometry.rotateX(-Math.PI / 2);
-  geometry.translate((GROUND.minX + GROUND.maxX) / 2, 0, (GROUND.minZ + GROUND.maxZ) / 2);
-  const p = geometry.attributes.position;
-  const shore = new Float32Array(p.count);
-  for (let i = 0; i < p.count; i += 1) {
-    const x = p.getX(i);
-    const z = p.getZ(i);
-    p.setY(i, groundHeight(x, z));
-    shore[i] = x > 0 && z > 5 ? Math.min(6, shoreDistance(x, z)) : 6;
-  }
-  geometry.setAttribute("shore", new THREE.BufferAttribute(shore, 1));
-  geometry.computeVertexNormals();
-
   const uniforms = {
     uGrass: { value: grassTile() },
     uDirt: { value: dirtTile() },
@@ -205,12 +181,59 @@ export function createGround(scene) {
         );
     },
   });
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.receiveShadow = true;
-  scene.add(mesh);
+  // Most of the farm is flat, so only tiles with hills or shores need detail.
+  const tile = 28;
+  for (let minX = GROUND.minX; minX < GROUND.maxX; minX += tile) {
+    for (let minZ = GROUND.minZ; minZ < GROUND.maxZ; minZ += tile) {
+      const middle = [minX + tile / 2, minZ + tile / 2];
+      const flat =
+        !inside(plan.water, ...middle, tile / 2 + 1) &&
+        minX > FARM.minX - 5 && minZ > FARM.minZ - 5;
+      const mesh = new THREE.Mesh(groundTile(minX, minZ, tile, flat ? 1 : 28), material);
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+    }
+  }
+}
+
+function groundTile(minX, minZ, tile, steps) {
+  const geometry = new THREE.PlaneGeometry(tile, tile, steps, steps);
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate(minX + tile / 2, 0, minZ + tile / 2);
+  if (steps === 1) {
+    geometry.setAttribute("shore", new THREE.Float32BufferAttribute([6, 6, 6, 6], 1));
+    return geometry;
+  }
+  const p = geometry.attributes.position;
+  const n = geometry.attributes.normal;
+  const shore = new Float32Array(p.count);
+  // Heights one step beyond the tile keep the shading seamless.
+  const row = steps + 3;
+  const size = tile / steps;
+  const heights = new Float32Array(row * row);
+  for (let j = 0; j < row; j += 1) {
+    for (let i = 0; i < row; i += 1) heights[j * row + i] = groundHeight(minX + (i - 1) * size, minZ + (j - 1) * size);
+  }
+  const normal = new THREE.Vector3();
+  for (let k = 0; k < p.count; k += 1) {
+    const i = (k % (steps + 1)) + 1;
+    const j = Math.floor(k / (steps + 1)) + 1;
+    p.setY(k, heights[j * row + i]);
+    normal.set(
+      heights[j * row + i - 1] - heights[j * row + i + 1],
+      size * 2,
+      heights[(j - 1) * row + i] - heights[(j + 1) * row + i],
+    ).normalize();
+    n.setXYZ(k, normal.x, normal.y, normal.z);
+    shore[k] = Math.min(6, shoreDistance(p.getX(k), p.getZ(k)));
+  }
+  geometry.setAttribute("shore", new THREE.BufferAttribute(shore, 1));
+  geometry.computeBoundingSphere();
+  return geometry;
 }
 
 export function createWater(scene) {
+  const { minX, maxX, minZ, maxZ } = plan.water;
   const step = 0.7;
   const positions = [];
   const shores = [];
@@ -219,18 +242,18 @@ export function createWater(scene) {
   const vertex = (i, j) => {
     const key = i * 1000 + j;
     if (!seen.has(key)) {
-      const x = 4 + i * step;
-      const z = 8 + j * step;
+      const x = minX + i * step;
+      const z = minZ + j * step;
       seen.set(key, positions.length / 3);
       positions.push(x, WATER_LEVEL, z);
       shores.push(shoreDistance(x, z));
     }
     return seen.get(key);
   };
-  for (let i = 0; i < 100 / step; i += 1) {
-    for (let j = 0; j < 32 / step; j += 1) {
-      const x = 4 + (i + 0.5) * step;
-      const z = 8 + (j + 0.5) * step;
+  for (let i = 0; i < (maxX - minX) / step; i += 1) {
+    for (let j = 0; j < (maxZ - minZ) / step; j += 1) {
+      const x = minX + (i + 0.5) * step;
+      const z = minZ + (j + 0.5) * step;
       if (shoreDistance(x, z) > 1.4) continue;
       const [a, b, c, d] = [vertex(i, j), vertex(i, j + 1), vertex(i + 1, j + 1), vertex(i + 1, j)];
       index.push(a, b, c, a, c, d);
@@ -241,7 +264,7 @@ export function createWater(scene) {
   geometry.setAttribute("shore", new THREE.Float32BufferAttribute(shores, 1));
   geometry.setIndex(index);
   const material = new THREE.ShaderMaterial({
-    uniforms: { ...shared },
+    uniforms: { ...shared, uPond: { value: plan.pond.x }, uFlow: { value: plan.stream.flow } },
     vertexShader: `
       attribute float shore;
       varying float vShore;
@@ -253,12 +276,14 @@ export function createWater(scene) {
       }`,
     fragmentShader: `
       uniform float uTime;
+      uniform float uPond;
+      uniform float uFlow;
       uniform sampler2D uNoise;
       varying float vShore;
       varying vec2 vAt;
       ${CLOUDS}
       void main() {
-        float flow = smoothstep(24.0, 30.0, vAt.x);
+        float flow = uFlow * smoothstep(7.0, 13.0, (vAt.x - uPond) * uFlow);
         vec2 drift = vec2(uTime * -0.05 * flow, uTime * 0.012);
         float a = texture2D(uNoise, vAt * vec2(0.075, 0.11) + drift).r;
         float b = texture2D(uNoise, vAt * vec2(0.10, 0.085) - drift.yx * 1.4 + 0.37 + vec2(drift.x, 0.0)).r;

@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { Batch, Pen, between, pick, random } from "./geometry.js";
-import { barn, house, pens } from "./layout.js";
+import { plan } from "./layout.js";
 import { bush, flower, pumpkin } from "./plants.js";
 
+const { style } = plan;
 const WHITE = ["#e9dfcb", "#fffaf0"];
 const WOOD = ["#8a5a33", "#b9824e"];
 const DARK_WOOD = ["#5f3c22", "#865a36"];
@@ -98,17 +99,17 @@ function farmhouse(pen) {
   const depth = 6.2;
   const outline = [[0, 6.3], [w, 3.7]];
   pen.box(w * 2 + 0.3, 0.6, depth + 0.3, STONE, [0, 0.25, 0]);
-  shell(pen, outline, depth, "#f0d9a0");
+  shell(pen, outline, depth, style.house.wall[0]);
   const board = 0.36;
   for (let y = 0.7; y < 6.1; y += board) {
     const half = y < 3.7 ? w : (w * (6.3 - y)) / 2.6;
     for (const side of [1, -1]) {
-      pen.box(half * 2, board * 0.94, 0.12, ["#f3d998", "#ffedbd"], [0, y, side * (depth / 2 + 0.03)], [side * -0.1, 0, 0], { bevel: 0, jitter: 0.03 });
-      if (y < 3.7) pen.box(0.12, board * 0.94, depth, ["#f3d998", "#ffedbd"], [side * (w + 0.03), y, 0], [0, 0, side * 0.1], { bevel: 0, jitter: 0.03 });
+      pen.box(half * 2, board * 0.94, 0.12, style.house.wall, [0, y, side * (depth / 2 + 0.03)], [side * -0.1, 0, 0], { bevel: 0, jitter: 0.03 });
+      if (y < 3.7) pen.box(0.12, board * 0.94, depth, style.house.wall, [side * (w + 0.03), y, 0], [0, 0, side * 0.1], { bevel: 0, jitter: 0.03 });
     }
   }
   for (const x of [w, -w]) for (const z of [depth / 2, -depth / 2]) pen.box(0.3, 3.6, 0.3, WHITE, [x, 1.9, z]);
-  shingles(pen, outline, depth, ["#b5452f", "#cf5a3a", "#d96d48", "#c24f35"]);
+  shingles(pen, outline, depth, style.house.roof);
   gableTrim(pen, outline, depth / 2 + 0.45);
 
   // Porch across the front.
@@ -126,18 +127,18 @@ function farmhouse(pen) {
   }
   for (let k = 0; k < 11; k += 1) {
     for (let r = 0; r < 4; r += 1) {
-      pen.box(0.62, 0.1, 0.66, pick(["#c24f35", "#d96d48", "#cf5a3a"]), [-3.3 + k * 0.66, 3.33 - r * 0.2, front + 0.3 + r * 0.56], [0.32, 0, 0], { bevel: 0, jitter: 0.08 });
+      pen.box(0.62, 0.1, 0.66, pick(style.house.roof), [-3.3 + k * 0.66, 3.33 - r * 0.2, front + 0.3 + r * 0.56], [0.32, 0, 0], { bevel: 0, jitter: 0.08 });
     }
   }
-  pen.box(7.1, 0.16, 2.5, "#8d3a28", [0, 2.95, front + 1.1], [0.32, 0, 0]);
+  pen.box(7.1, 0.16, 2.5, style.house.under, [0, 2.95, front + 1.1], [0.32, 0, 0]);
 
   // Door, windows and chimney.
   pen.box(1.36, 2.3, 0.14, WHITE, [0, 1.65, front + 0.1]);
-  pen.box(1.06, 2.05, 0.12, ["#2c7fa3", "#46a6c8"], [0, 1.58, front + 0.17]);
+  pen.box(1.06, 2.05, 0.12, style.house.accent, [0, 1.58, front + 0.17]);
   pen.box(0.6, 0.6, 0.08, "#c9f0fb", [0, 2.12, front + 0.22]);
-  pen.box(0.7, 0.6, 0.06, "#2c7fa3", [0, 1.15, front + 0.22]);
+  pen.box(0.7, 0.6, 0.06, style.house.accent[0], [0, 1.15, front + 0.22]);
   pen.ball(0.07, 0.07, 0.07, "#ffd34d", [0.38, 1.55, front + 0.28]);
-  const teal = ["#2f86a6", "#4fb0cc"];
+  const teal = style.house.accent;
   windowBox(pen, -2.1, 1.75, front + 0.08, { shutter: teal });
   windowBox(pen, 2.1, 1.75, front + 0.08, { shutter: teal });
   windowBox(pen, 0, 4.65, front + 0.1, { shutter: teal, h: 0.95, blooms: ["#ff5d73", "#ffd23d"] });
@@ -172,9 +173,9 @@ function bigBarn(pen) {
   const depth = 8.4;
   const outline = [[0, 8.2], [2.5, 7], [w, 4.2]];
   pen.box(w * 2 + 0.3, 0.6, depth + 0.3, STONE, [0, 0.2, 0]);
-  shell(pen, outline, depth, "#a82c20");
+  shell(pen, outline, depth, style.barn.body);
   const plank = 0.44;
-  const red = ["#b02a1f", "#dc4a34"];
+  const red = style.barn.wall;
   for (let x = -w + plank / 2; x < w; x += plank) {
     const h = Math.min(heightUnder(outline, x - plank / 2), heightUnder(outline, x + plank / 2)) - 0.45;
     for (const side of [1, -1]) pen.box(plank * 0.93, h, 0.14, red, [x, 0.45 + h / 2, side * (depth / 2 + 0.03)], [0, 0, 0], { bevel: 0, jitter: 0.07 });
@@ -183,7 +184,7 @@ function bigBarn(pen) {
     for (const side of [1, -1]) pen.box(0.14, 3.7, plank * 0.93, red, [side * (w + 0.03), 2.3, z], [0, 0, 0], { bevel: 0, jitter: 0.07 });
   }
   for (const x of [w, -w]) for (const z of [depth / 2, -depth / 2]) pen.box(0.36, 4.1, 0.36, WHITE, [x, 2.2, z]);
-  shingles(pen, outline, depth, ["#51687a", "#5f7a8d", "#6d8a9d", "#58717f"], { overhang: 0.55, tile: 0.7, row: 0.68 });
+  shingles(pen, outline, depth, style.barn.roof, { overhang: 0.55, tile: 0.7, row: 0.68 });
   const front = depth / 2;
   gableTrim(pen, outline, front + 0.55);
   pen.box(w * 2, 0.24, 0.12, WHITE, [0, 4.15, front + 0.12]);
@@ -191,7 +192,7 @@ function bigBarn(pen) {
   // Double doors with white crosses, one of them standing open.
   pen.box(3.9, 3.5, 0.1, "#3b2118", [0, 1.95, front + 0.08]);
   const door = (at) => {
-    for (let i = 0; i < 4; i += 1) at.box(0.44, 3.2, 0.12, ["#a32a1e", "#c93f2c"], [-0.68 + i * 0.45, 0, 0], [0, 0, 0], { bevel: 0.02 });
+    for (let i = 0; i < 4; i += 1) at.box(0.44, 3.2, 0.12, style.barn.door, [-0.68 + i * 0.45, 0, 0], [0, 0, 0], { bevel: 0.02 });
     for (const y of [-1.5, 0, 1.5]) at.box(1.84, 0.2, 0.08, WHITE, [0, y, 0.09]);
     for (const x of [-0.84, 0.84]) at.box(0.18, 3.2, 0.08, WHITE, [x, 0, 0.09]);
     for (const [y, tilt] of [[0.75, 0.72], [0.75, -0.72], [-0.75, 0.72], [-0.75, -0.72]]) at.box(2, 0.15, 0.06, WHITE, [0, y, 0.09], [0, 0, tilt]);
@@ -220,13 +221,13 @@ function bigBarn(pen) {
   for (const [x, z, turn] of [[0.72, 0, Math.PI / 2], [0, 0.72, 0]]) {
     for (let i = 0; i < 4; i += 1) pen.at(x, 8.5 + i * 0.2, z, turn).box(0.9, 0.1, 0.08, "#8fa3ad", [0, 0, 0], [0.4, 0, 0]);
   }
-  pen.lathe([[1.25, 0], [0, 1.1]], ["#51687a", "#6d8a9d"], [0, 9.35, 0], [0, Math.PI / 4, 0], { segments: 4 });
+  pen.lathe([[1.25, 0], [0, 1.1]], [style.barn.roof[0], style.barn.roof[2]], [0, 9.35, 0], [0, Math.PI / 4, 0], { segments: 4 });
 
   // Silo.
   const silo = pen.at(-6.4, 0, -1.6);
   silo.lathe([[1.75, 0], [1.75, 7.2]], ["#c9cdc9", "#f2f1e8"], [0, 0, 0], [0, 0, 0], { segments: 18 });
   for (let y = 0.5; y < 7.2; y += 0.95) silo.lathe([[1.75, 0], [1.82, 0.05], [1.82, 0.17], [1.75, 0.22]], "#8f9da3", [0, y, 0], [0, 0, 0], { segments: 18 });
-  silo.lathe([[1.95, 0], [1.9, 0.15], [1.55, 0.95], [0.9, 1.5], [0, 1.75]], ["#c23a28", "#e8664a"], [0, 7.15, 0], [0, 0, 0], { segments: 18, smooth: true });
+  silo.lathe([[1.95, 0], [1.9, 0.15], [1.55, 0.95], [0.9, 1.5], [0, 1.75]], style.silo, [0, 7.15, 0], [0, 0, 0], { segments: 18, smooth: true });
   silo.ball(0.16, 0.2, 0.16, "#ffd34d", [0, 9, 0]);
   for (const x of [-0.25, 0.25]) silo.box(0.07, 7, 0.07, "#7d8a90", [x, 3.6, 1.85]);
   for (let y = 0.5; y < 7; y += 0.5) silo.box(0.5, 0.06, 0.06, "#7d8a90", [0, y, 1.86]);
@@ -264,13 +265,13 @@ function coop(pen) {
   for (const x of [-1.7, 1.7]) for (const z of [-1.2, 1.2]) pen.box(0.28, 1, 0.28, DARK_WOOD, [x, 0.45, z]);
   const body = pen.at(0, 0.8, 0);
   const walls = outline.map(([x, y]) => [x * 0.87, y - 0.8]);
-  shell(body, walls, 3.2, "#e2933c");
+  shell(body, walls, 3.2, style.coop.body);
   for (let x = -1.8; x <= 1.81; x += 0.4) {
     const h = heightUnder(walls, Math.abs(x) + 0.2);
-    for (const side of [1, -1]) body.box(0.37, h, 0.1, ["#dd8830", "#fbb75a"], [x, h / 2, side * 1.62], [0, 0, 0], { bevel: 0, jitter: 0.08 });
+    for (const side of [1, -1]) body.box(0.37, h, 0.1, style.coop.wall, [x, h / 2, side * 1.62], [0, 0, 0], { bevel: 0, jitter: 0.08 });
   }
-  for (let z = -1.4; z <= 1.41; z += 0.4) for (const side of [1, -1]) body.box(0.1, 2.05, 0.37, ["#dd8830", "#fbb75a"], [side * 2.02, 1.03, z], [0, 0, 0], { bevel: 0, jitter: 0.08 });
-  shingles(pen, outline, 3.2, ["#3f8f8a", "#54aaa2", "#68bdb2"], { overhang: 0.4, tile: 0.5, row: 0.5 });
+  for (let z = -1.4; z <= 1.41; z += 0.4) for (const side of [1, -1]) body.box(0.1, 2.05, 0.37, style.coop.wall, [side * 2.02, 1.03, z], [0, 0, 0], { bevel: 0, jitter: 0.08 });
+  shingles(pen, outline, 3.2, style.coop.roof, { overhang: 0.4, tile: 0.5, row: 0.5 });
   gableTrim(pen, outline, 1.95);
   body.lathe([[0.62, 0], [0.62, 0.1], [0, 0.1]], WHITE, [0, 0.72, 1.62], [Math.PI / 2, 0, 0], { segments: 16 });
   body.lathe([[0.48, 0], [0, 0.01]], "#3a2013", [0, 0.72, 1.73], [Math.PI / 2, 0, 0], { segments: 16 });
@@ -297,9 +298,9 @@ function windmill(pen) {
   pen.lathe([[2.45, 0], [1.55, 7]], ["#efe2c4", "#fffaf0"], [0, 1.6, 0], [0, 0, 0], { segments: 12 });
   for (const y of [2.6, 5.2]) {
     const r = 2.45 - (y / 7) * 0.9 + 0.05;
-    pen.lathe([[r, 0], [r - 0.04, 0.3]], "#c65a3b", [0, y + 1.6, 0], [0, 0, 0], { segments: 12 });
+    pen.lathe([[r, 0], [r - 0.04, 0.3]], style.mill[0], [0, y + 1.6, 0], [0, 0, 0], { segments: 12 });
   }
-  pen.lathe([[2.1, 0], [2, 0.2], [1.1, 1.3], [0, 2.1]], ["#a93f2b", "#de6a47"], [0, 8.5, 0], [0, 0, 0], { segments: 12, smooth: true });
+  pen.lathe([[2.1, 0], [2, 0.2], [1.1, 1.3], [0, 2.1]], style.mill, [0, 8.5, 0], [0, 0, 0], { segments: 12, smooth: true });
   pen.ball(0.17, 0.25, 0.17, "#ffd34d", [0, 10.7, 0]);
   pen.lathe([[2.7, 0], [2.9, 0.18], [0, 0.2]], WOOD, [0, 3.5, 0], [0, 0, 0], { segments: 12 });
   for (let i = 0; i < 12; i += 1) {
@@ -321,7 +322,7 @@ function stall(pen) {
   for (let i = 0; i < 9; i += 1) pen.box(0.37, 0.8, 0.08, pick([["#a26a3c", "#c98f59"], ["#96602f", "#bd834e"]]), [-1.6 + i * 0.4, 0.5, 1.12]);
   pen.box(3.9, 0.12, 1.15, ["#c08a55", "#dcab74"], [0, 1, 0.65]);
   for (let i = 0; i < 8; i += 1) {
-    const color = i % 2 ? ["#fff6e6", "#ffffff"] : ["#d8392f", "#f4584a"];
+    const color = i % 2 ? ["#fff6e6", "#ffffff"] : style.stall;
     pen.box(0.52, 0.09, 2.7, color, [-1.82 + i * 0.52, 2.85, 0.15], [0.3, 0, 0], { jitter: 0.02 });
     pen.lathe([[0.26, 0], [0, 0.04]], color[1], [-1.82 + i * 0.52, 2.42, 1.46], [Math.PI / 2, 0, 0], { segments: 10, jitter: 0.02 });
   }
@@ -362,7 +363,7 @@ function well(pen) {
   }
   pen.lathe([[0.85, 0], [0, 0.01]], "#3fa9cf", [0, 0.62, 0]);
   for (const x of [-1, 1]) pen.box(0.2, 2.6, 0.2, WOOD, [x, 1.6, 0]);
-  shingles(pen, [[0, 3.6], [1.35, 2.7]], 1.6, ["#b5452f", "#cf5a3a", "#d96d48"], { overhang: 0.2, tile: 0.45, row: 0.4 });
+  shingles(pen, [[0, 3.6], [1.35, 2.7]], 1.6, style.house.roof, { overhang: 0.2, tile: 0.45, row: 0.4 });
   pen.bar([-1, 2.2, 0], [1, 2.2, 0], 0.1, DARK_WOOD);
   pen.bar([0, 2.2, 0], [0, 1.3, 0], 0.025, "#d9bc83");
   pen.lathe([[0.2, 0], [0.28, 0.4], [0.22, 0.38], [0, 0.3]], WOOD, [0, 0.95, 0]);
@@ -606,6 +607,79 @@ function nameSign(pen, scene) {
   scene.add(label);
 }
 
+// The farmhouse in its garden. Everything is placed relative to the house.
+function homestead(pen) {
+  farmhouse(pen);
+  well(pen.at(-6.6, 0, 5.1, 0.4));
+  laundry(pen.at(-7, 0, -1, 0.9));
+  fence(pen, [[-0.4, 7.9], [-9.4, 7.9], [-9.4, -4.5], [-5, -6.1]], { style: "picket" });
+  fence(pen, [[2.4, 7.9], [8.4, 7.9], [8.4, -4.5], [5, -6.1]], { style: "picket" });
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 11; i += 1) {
+      const x = side < 0 ? -1.4 - i * 0.72 : 3.2 + i * 0.46;
+      flower(pen.at(x, 0, 7.2), pick(["#ff5d73", "#ffd23d", "#ff86b6", "#ffffff", "#b38cff"]), { h: between(0.4, 0.65), size: 0.2, petals: pick([5, 9]) });
+    }
+  }
+  const blooms = ["#ff86b6", "#ffffff", "#ff6f61", "#ffd23d", "#c79bff"];
+  for (const [x, z] of [[-4.6, 3.5], [4.6, 3.1], [4.8, 0.5], [4.7, -2.1], [7.4, 6.3]]) bush(pen.at(x, 0, z), between(0.65, 0.85), undefined, pick(blooms));
+  for (let i = 0; i < 4; i += 1) pen.lump(0.48, 0.08, 0.4, STONE, [0.8 + (i % 2) * 0.35, 0.03, 4.9 + i * 0.95]);
+  mailbox(pen.at(3, 0, 8.8));
+  wheelbarrow(pen.at(5.8, 0, 5.7, 0.6), ["#ff86b6", "#ffd23d", "#ffffff"]);
+}
+
+function barnyard(pen) {
+  bigBarn(pen);
+  for (const [x, y, z, turn] of [[-6.6, 0, 5.5, 0.1], [-6.5, 0, 6.6, -0.05], [-6.55, 0.7, 6, 0.2], [5.7, 0, 4.1, 1.5], [5.8, 0, 2.5, 1.6], [5.7, 0.7, 3.3, 1.5]]) hayBale(pen.at(x, y, z, turn));
+  hayBale(pen.at(-8.8, 0, 3.9, 0.5), true);
+  hayBale(pen.at(-9.2, 0, 1.4, 0.9), true);
+  barrel(pen.at(-4.9, 0, 5.9), true);
+  barrel(pen.at(5.2, 0, 5.5));
+  crate(pen.at(3.7, 0, 5.7, 0.4), "#f58220");
+  crate(pen.at(-4.6, 0, 7.3, -0.3), "#ffd23d");
+  for (const [x, z] of [[-3.4, 5.6], [-2.9, 6], [-3.5, 6.3]]) {
+    pen.at(x, 0, z).lathe([[0.26, 0], [0.26, 0.6], [0.15, 0.8], [0.15, 0.95], [0.21, 1], [0, 1.06]], ["#a7b4ba", "#eef4f6"], [0, 0, 0], [0, 0, 0], { segments: 10 });
+  }
+  if (plan.barn.tractor) tractor(pen.at(7.5, 0, 7.6, 0.5));
+  else wheelbarrow(pen.at(7, 0, 7.4, 0.9), ["#ff7a4d", "#ffd23d"]);
+}
+
+function furnishPen(pen, area) {
+  penFence(pen, area, area.gate);
+  if (area.coop) coop(pen.at(area.coop.x, 0, area.coop.z));
+  if (area.trough) trough(pen.at(area.trough.x, 0, area.trough.z), area.trough.food ? "#c98f4a" : "#58c4e0");
+  if (area.hay) hayHeap(pen.at(area.hay.x, 0, area.hay.z), 1.1);
+  if (area.stumps) {
+    for (const [dx, h] of [[-1.6, 0.7], [0, 1.3], [1.6, 0.7]]) {
+      const at = pen.at(area.stumps.x + dx, 0, area.stumps.z);
+      at.cylinder(0.8, 0.75, h, ["#8a5a33", "#c08a55"], [0, 0, 0], [0, 0, 0], { segments: 12 });
+      at.lathe([[0.62, 0], [0, 0.02]], "#e6bd84", [0, h, 0], [0, 0, 0], { ground: false });
+    }
+  }
+}
+
+function meadowLife(pen, meadow) {
+  const { bees, flowers, pumpkins, picnic } = meadow;
+  ["#ffd23d", "#8fd0ee", "#ffa3c4"].forEach((color, i) => beehive(pen.at(bees.x + (i - 1) * 2.1, 0, bees.z, 0.4), color));
+  const colors = pick([["#b38cff", "#ffffff", "#ff86b6"], ["#ffd23d", "#ff7a4d", "#ffffff"], ["#6fb4ff", "#ffffff", "#ffe14a"]]);
+  for (let i = 0; i < 60; i += 1) flower(pen.at(between(flowers.minX, flowers.maxX), 0, between(flowers.minZ, flowers.maxZ)), pick(colors), { h: between(0.35, 0.6), size: 0.16, petals: 9 });
+  if (pumpkins) {
+    const [x, z] = pumpkins;
+    for (let i = 0; i < 14; i += 1) pumpkin(pen.at(x + between(-3.6, 3.6), 0, z + between(-2.2, 2.2), random() * 6, between(0.8, 1.5)));
+  }
+  if (picnic) {
+    const at = pen.at(picnic[0], 0, picnic[1], 0.3);
+    at.box(3.2, 0.05, 2.6, style.stall[1], [0, 0.06, 0], [0, 0, 0], { bevel: 0 });
+    for (let i = 0; i < 4; i += 1) {
+      at.box(0.3, 0.05, 2.6, "#fff6e6", [-1.2 + i * 0.8, 0.075, 0], [0, 0, 0], { bevel: 0 });
+      at.box(3.2, 0.05, 0.3, "#fff0e2", [0, 0.08, -0.97 + i * 0.65], [0, 0, 0], { bevel: 0 });
+    }
+    crate(at.at(-0.5, 0.08, -0.4, 0.3, 0.75), "#ea2e35");
+    pumpkin(at.at(0.8, 0.08, 0.6, 0, 0.6));
+  }
+  if (meadow.laundry) laundry(pen.at(meadow.laundry[0], 0, meadow.laundry[1], 0.5));
+  if (meadow.well) well(pen.at(meadow.well[0], 0, meadow.well[1], 0.4));
+}
+
 // Small moving parts are baked on their own so that they can turn.
 function movingPart(scene, materials, draw) {
   const batch = new Batch();
@@ -616,87 +690,21 @@ function movingPart(scene, materials, draw) {
 
 export function buildFarm(batch, scene, materials) {
   const pen = new Pen(batch);
-  const home = pen.at(house.x, 0, house.z);
-  farmhouse(home);
-  bigBarn(pen.at(barn.x, 0, barn.z));
-  coop(pen.at(37, 0, -18.4));
-  windmill(pen.at(38, 0, -36.4, 0, [0.9, 1.2, 0.9]));
-  stall(pen.at(-4.8, 0, -2.5, 0.05));
-  well(pen.at(-17.6, 0, -11.4, 0.4));
-  tractor(pen.at(19.6, 0, -10.6, 0.5));
-  scarecrow(pen.at(-10.2, 0, 13.7, 0.5));
-  laundry(pen.at(-18, 0, -17.5, 0.9));
-  nameSign(pen.at(1.6, 0, 23, 0.35), scene);
-  bridge(pen.at(33.2, 0, 23.4, 0.35));
-  jetty(pen.at(12, 0, 20.1, -0.1));
-  rowboat(pen.at(14.6, -0.3, 23.2, 1.1));
-
-  // Farmhouse garden.
-  fence(pen, [[-11.4, -8.6], [-20.4, -8.6], [-20.4, -21], [-16, -22.6]], { style: "picket" });
-  fence(pen, [[-8.6, -8.6], [-2.6, -8.6], [-2.6, -21], [-6, -22.6]], { style: "picket" });
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 11; i += 1) {
-      const x = side < 0 ? -12.4 - i * 0.72 : -7.8 + i * 0.46;
-      flower(pen.at(x, 0, -9.3), pick(["#ff5d73", "#ffd23d", "#ff86b6", "#ffffff", "#b38cff"]), { h: between(0.4, 0.65), size: 0.2, petals: pick([5, 9]) });
-    }
-  }
-  for (const [x, z, bloom] of [[-15.6, -13, "#ff86b6"], [-6.4, -13.4, "#ffffff"], [-6.2, -16, "#ff6f61"], [-6.3, -18.6, "#ffd23d"], [-3.6, -10.2, "#c79bff"]]) bush(pen.at(x, 0, z), 0.75, undefined, bloom);
-  for (let i = 0; i < 4; i += 1) pen.lump(0.48, 0.08, 0.4, STONE, [-10.2 + (i % 2) * 0.35, 0.03, -11.6 + i * 0.95]);
-  mailbox(pen.at(-8, 0, -7.5));
-  lamp(pen.at(-12.4, 0, -7.4));
-  lamp(pen.at(4.2, 0, -7.6));
-  lamp(pen.at(28, 0, -7.2));
-  lamp(pen.at(-29.6, 0, -7.2));
-  wheelbarrow(pen.at(-5.2, 0, -10.8, 0.6), ["#ff86b6", "#ffd23d", "#ffffff"]);
-
-  // Barnyard clutter.
-  for (const [x, y, z, turn] of [[5.4, 0, -13, 0.1], [5.5, 0, -11.9, -0.05], [5.45, 0.7, -12.5, 0.2], [17.7, 0, -14.4, 1.5], [17.8, 0, -16, 1.6], [17.7, 0.7, -15.2, 1.5]]) hayBale(pen.at(x, y, z, turn));
-  hayBale(pen.at(3.2, 0, -14.6, 0.5), true);
-  hayBale(pen.at(2.4, 0, -17, 0.9), true);
-  barrel(pen.at(7.1, 0, -12.6), true);
-  barrel(pen.at(17.2, 0, -13));
-  crate(pen.at(15.7, 0, -12.8, 0.4), "#f58220");
-  crate(pen.at(7.4, 0, -11.2, -0.3), "#ffd23d");
-  for (const [x, z] of [[8.6, -12.9], [9.1, -12.5], [8.5, -12.2]]) {
-    pen.at(x, 0, z).lathe([[0.26, 0], [0.26, 0.6], [0.15, 0.8], [0.15, 0.95], [0.21, 1], [0, 1.06]], ["#a7b4ba", "#eef4f6"], [0, 0, 0], [0, 0, 0], { segments: 10 });
-  }
-
-  penFence(pen, pens.cows, ["north", 0.42, 0.55]);
-  penFence(pen, pens.pigs, ["west", 0.4, 0.62]);
-  penFence(pen, pens.sheep, ["east", 0.4, 0.58]);
-  penFence(pen, pens.chickens, ["south", 0.42, 0.56]);
-  penFence(pen, pens.horses, ["west", 0.45, 0.6]);
-  penFence(pen, pens.goats, ["east", 0.55, 0.68]);
-  trough(pen.at(24, 0, 1.4), "#58c4e0");
-  hayHeap(pen.at(8.6, 0, 13.4), 1.15);
-  trough(pen.at(35.2, 0, 0.2, 0.1), "#c98f4a");
-  trough(pen.at(-34.5, 0, 0.3), "#58c4e0");
-  hayHeap(pen.at(-49, 0, 12), 1);
-  trough(pen.at(42, 0, 28.6), "#58c4e0");
-  hayHeap(pen.at(53, 0, 43), 1.15);
-  hayBale(pen.at(-38, 0, -13, 0.4), true);
-  for (const [x, z, h] of [[-46.6, -28.6, 0.7], [-45, -28.6, 1.3], [-43.4, -28.6, 0.7]]) {
-    pen.at(x, 0, z).cylinder(0.8, 0.75, h, ["#8a5a33", "#c08a55"], [0, 0, 0], [0, 0, 0], { segments: 12 });
-    pen.at(x, h, z).lathe([[0.62, 0], [0, 0.02]], "#e6bd84", [0, 0, 0], [0, 0, 0], { ground: false });
-  }
-
-  // Bee garden, pumpkin patch and picnic by the lower path.
-  ["#ffd23d", "#8fd0ee", "#ffa3c4"].forEach((color, i) => beehive(pen.at(-22.6 + i * 2.1, 0, 27, 0.4), color));
-  for (let i = 0; i < 60; i += 1) flower(pen.at(between(-24, -15), 0, between(29, 33)), pick(["#b38cff", "#ffffff", "#ff86b6"]), { h: between(0.35, 0.6), size: 0.16, petals: 9 });
-  for (let i = 0; i < 16; i += 1) pumpkin(pen.at(between(-24, -14), 0, between(36, 41.5), random() * 6, between(0.8, 1.5)));
-  pen.at(-8, 0, 36, 0.3).box(3.2, 0.05, 2.6, "#f4584a", [0, 0.06, 0], [0, 0, 0], { bevel: 0 });
-  for (let i = 0; i < 4; i += 1) {
-    pen.at(-8, 0, 36, 0.3).box(0.3, 0.05, 2.6, "#fff6e6", [-1.2 + i * 0.8, 0.075, 0], [0, 0, 0], { bevel: 0 });
-    pen.at(-8, 0, 36, 0.3).box(3.2, 0.05, 0.3, "#ffd9cf", [0, 0.08, -0.97 + i * 0.65], [0, 0, 0], { bevel: 0 });
-  }
-  crate(pen.at(-8.6, 0.08, 35.7, 0.6, 0.75), "#ea2e35");
-  pumpkin(pen.at(-7, 0.08, 36.5, 0, 0.6));
-  wheelbarrow(pen.at(-25, 0, 21.6, 0.9), ["#ff7a4d", "#ffd23d"]);
-  crate(pen.at(-31.2, 0, 24.6, 0.3), "#ea2e35");
-  crate(pen.at(-31, 0, 30.6, -0.2), "#ff9d1f");
-  hayBale(pen.at(29.5, 0, -36, 0.7), true);
-  hayBale(pen.at(44, 0, -35.8, 1.9), true);
-  hayBale(pen.at(46, 0, -36.6, 0.3), true);
+  homestead(pen.at(plan.house.x, 0, plan.house.z));
+  barnyard(pen.at(plan.barn.x, 0, plan.barn.z));
+  windmill(pen.at(plan.mill.x, 0, plan.mill.z, 0, [0.9, 1.2, 0.9]));
+  stall(pen.at(plan.stall.x, 0, plan.stall.z));
+  jetty(pen.at(plan.jetty.x, 0, plan.jetty.z, -0.1));
+  rowboat(pen.at(plan.boat.x, -0.3, plan.boat.z, plan.boat.turn));
+  if (plan.sign) nameSign(pen.at(plan.sign.x, 0, plan.sign.z, plan.sign.turn), scene);
+  for (const { x, z, turn } of plan.bridges) bridge(pen.at(x, 0, z, turn));
+  for (const [x, z] of plan.lamps) lamp(pen.at(x, 0, z));
+  for (const [x, z] of plan.scarecrows) scarecrow(pen.at(x, 0, z, 0.5));
+  plan.pens.forEach((area) => furnishPen(pen, area));
+  plan.meadows.forEach((meadow) => meadowLife(pen, meadow));
+  for (const { crates } of plan.orchards) crates.forEach(([x, z]) => crate(pen.at(x, 0, z, between(-0.4, 0.4)), pick(["#ea2e35", "#ff9d1f", "#ffd23d"])));
+  hayBale(pen.at(plan.mill.x + 3.6, 0, plan.mill.z + 3.4, 1.9), true);
+  hayBale(pen.at(plan.mill.x - 3.4, 0, plan.mill.z + 2.6, 0.5), true);
 
   const sails = movingPart(scene, materials, (part) => {
     part.ball(0.42, 0.42, 0.3, "#ffd34d");
@@ -708,7 +716,7 @@ export function buildFarm(batch, scene, materials) {
     }
   });
   const turn = Math.PI / 4;
-  sails.position.set(38 + Math.sin(turn) * 2.5, 9.25, -36.4 + Math.cos(turn) * 2.5);
+  sails.position.set(plan.mill.x + Math.sin(turn) * 2.5, 9.25, plan.mill.z + Math.cos(turn) * 2.5);
   sails.rotation.order = "YXZ";
   sails.rotation.y = turn;
 
@@ -720,7 +728,7 @@ export function buildFarm(batch, scene, materials) {
     part.ball(0.13, 0.14, 0.08, "#ffd34d", [0.25, 1.25, 0], [0, 0, 0], { ground: false });
     part.prism([[0, 0], [0.1, 0.3], [-0.25, 0.35]], 0.07, "#ffd34d", [-0.2, 1.05, 0], [0, 0, 0], { ground: false });
   });
-  vane.position.set(barn.x, 10.3, barn.z);
+  vane.position.set(plan.barn.x, 10.3, plan.barn.z);
 
   return (time) => {
     sails.rotation.z = -time * 0.55;

@@ -37,6 +37,7 @@ RDD setup source: [`smowheer/rdd-metamodel@e17a42c`](https://github.com/smowheer
 - [REQ-0003: Publish the farm on GitHub Pages](requirements/REQ-0003-github-pages.md)
 - [REQ-0004: Fill the phone screen](requirements/REQ-0004-fill-the-phone-screen.md)
 - [REQ-0005: Lively storybook look](requirements/REQ-0005-lively-storybook-look.md)
+- [REQ-0006: A new farm on every visit](requirements/REQ-0006-new-farm-every-visit.md)
 
 ## ADRs
 

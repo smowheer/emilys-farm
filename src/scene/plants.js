@@ -1,5 +1,5 @@
 import { Pen, between, cardTemplate, latheTemplate, pick, random } from "./geometry.js";
-import { FARM, groundHeight, inside, isFree, keepClear, pathDistance, pens, plots, shoreDistance } from "./layout.js";
+import { FARM, groundHeight, inside, isFree, pathDistance, plan, shoreDistance } from "./layout.js";
 
 const leafCard = cardTemplate(
   [-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0],
@@ -255,57 +255,50 @@ function scatter(count, area, accept, place) {
   }
 }
 
-const penList = Object.values(pens);
-const inPen = (x, z, margin = 0.6) => penList.some((pen) => inside(pen, x, z, margin));
+const inPen = (x, z, margin = 0.6) => plan.pens.some((pen) => inside(pen, x, z, margin));
 
 function forest(pen) {
   const placed = [];
-  const area = { minX: -98, maxX: 82, minZ: -92, maxZ: 74 };
-  scatter(5200, area, (x, z) => {
-    if (inside(FARM, x, z, 2.5) || x + z < -146 || x + z > 128) return false;
+  const area = { minX: FARM.minX - 44, maxX: FARM.maxX + 28, minZ: FARM.minZ - 44, maxZ: FARM.maxZ + 28 };
+  scatter(6800, area, (x, z) => {
+    if (inside(FARM, x, z, 2.5) || x + z < FARM.minX + FARM.minZ - 40 || x + z > FARM.maxX + FARM.maxZ + 22) return false;
     if (pathDistance(x, z) < 1.8 || shoreDistance(x, z) < 2) return false;
     return !placed.some(([px, pz]) => (px - x) ** 2 + (pz - z) ** 2 < 14);
   }, (x, z) => {
     placed.push([x, z]);
     const spot = pen.at(x, groundHeight(x, z) - 0.1, z, random() * 6);
     if (random() < 0.55) pine(spot, between(0.95, 1.5));
-    else tree(spot, { size: between(0.85, 1.2), leaves: x + z > 30 ? 20 : 9 });
+    else tree(spot, { size: between(0.85, 1.2), leaves: x > FARM.maxX || z > FARM.maxZ ? 20 : 9 });
   });
 }
 
 export function growPlants(batch) {
   const pen = new Pen(batch);
-  plots.forEach((plot) => plant(pen, plot));
+  plan.plots.forEach((plot) => plant(pen, plot));
 
-  // Orchard, in rows, each row with its own fruit.
-  const fruits = ["#e23127", "#ff9d1f", "#f4d02c", "#e23127"];
-  for (let row = 0; row < 4; row += 1) {
-    for (let column = 0; column < 4; column += 1) {
-      const x = -50 + column * 5.6;
-      const z = 23.5 + row * 6;
-      tree(pen.at(x, 0, z, random() * 6), { size: between(0.8, 0.92), colors: greens[(row + 1) % 3], fruit: fruits[row], leaves: 22 });
-    }
+  const fruits = { apple: "#e23127", orange: "#ff9d1f", lemon: "#f4d02c", cherry: "#c2183f" };
+  for (const orchard of plan.orchards) {
+    orchard.rows.forEach(({ fruit, trees }, row) => trees.forEach(([x, z]) => {
+      tree(pen.at(x, 0, z, random() * 6), { size: between(0.78, 0.9), colors: greens[(row + 1) % 3], fruit: fruits[fruit], leaves: 22 });
+    }));
   }
 
-  for (const [x, z, size] of [
-    [-21.5, -20.5, 1.15], [-1.2, -22, 1.25], [23.6, -22, 1.2], [-25.6, -12, 1], [4, 20, 0.95],
-    [8.2, 37.5, 1.1], [27.5, 34, 1], [-53, -7.5, 1.1], [49, -1.5, 1.1], [27.3, 18.6, 0.8],
-    [-14, -28, 1.2], [-4, -33, 1.1], [7, -31, 1.3], [16, -34, 1.15], [-17, -40, 1.25], [2, -43, 1.2],
-    [23, -43, 1.1], [51, -29, 1.2], [47, 15.5, 1], [-30, 18.6, 0.8], [12, 43, 1.1], [23, 43.5, 1.2],
-    [-1.6, 24, 0.75], [52, 23.5, 1], [-40, -38, 1.2], [-50, -40, 1.1], [-32, -44, 1.2], [-33, -36, 0.95],
-  ]) {
-    tree(pen.at(x, groundHeight(x, z), z, random() * 6), { size });
+  // Now and then one of the trees is in blossom.
+  const blossoms = [["#dc7aa4", "#ffd9e8"], ["#e79bb4", "#fff0f4"]];
+  const blossoming = pick([0, 0.12, 0.3]);
+  for (const [x, z, size] of plan.trees) {
+    tree(pen.at(x, groundHeight(x, z), z, random() * 6), { size, colors: random() < blossoming ? pick(blossoms) : pick(greens) });
   }
   forest(pen);
 
   // Hedges and flowering bushes.
   const blooms = ["#ff8fc0", "#ffffff", "#ffd23d", "#ff6f61", "#c79bff"];
-  scatter(150, FARM, (x, z) => isFree(x, z, 1.1) && !inPen(x, z, 1.2) && !inside({ minX: -53, maxX: -30, minZ: 20, maxZ: 45 }, x, z), (x, z) => {
+  scatter(380, FARM, (x, z) => isFree(x, z, 1.1) && !inPen(x, z, 1.2) && !plan.orchards.some((area) => inside(area, x, z)), (x, z) => {
     bush(pen.at(x, 0, z, random() * 6), between(0.6, 1.05), pick([["#3f8f2f", "#93cf43"], ["#2f7f35", "#6fbf45"]]), random() < 0.6 ? pick(blooms) : null);
   });
 
   // Drifts of meadow flowers, each in one colour.
-  scatter(150, FARM, (x, z) => isFree(x, z, 0.8), (x, z) => {
+  scatter(480, FARM, (x, z) => isFree(x, z, 0.8), (x, z) => {
     const color = pick(["#ffffff", "#ffe14a", "#ff86b6", "#b38cff", "#ff7a4d", "#6fb4ff"]);
     const petals = pick([5, 9]);
     const count = inPen(x, z) ? 2 : 5 + Math.floor(random() * 5);
@@ -316,15 +309,19 @@ export function growPlants(batch) {
     }
   });
 
-  scatter(6500, { minX: -62, maxX: 62, minZ: -54, maxZ: 54 }, (x, z) => (
+  const under = ({ x, z }, w, d) => ({ minX: x - w, maxX: x + w, minZ: z - d, maxZ: z + d });
+  const buildings = [under(plan.house, 3.8, 5.2), under(plan.barn, 4.6, 4.4), under(plan.mill, 2.4, 2.4)];
+  scatter(11000, { minX: FARM.minX - 8, maxX: FARM.maxX + 8, minZ: FARM.minZ - 8, maxZ: FARM.maxZ + 8 }, (x, z) => (
     pathDistance(x, z) > 0.05 && shoreDistance(x, z) > 0.8 &&
-    !plots.some((plot) => Math.abs(plot.x - x) < 3.5 && Math.abs(plot.z - z) < 3.5) &&
-    !keepClear.slice(plots.length + 1, plots.length + 3).some((area) => inside(area, x, z, -1.5)) &&
-    Math.hypot((x - 40.2) / 3.6, (z - 7.4) / 2.9) > 1
+    !plan.plots.some((plot) => Math.abs(plot.x - x) < 3.5 && Math.abs(plot.z - z) < 3.5) &&
+    !buildings.some((area) => inside(area, x, z)) &&
+    !plan.patches.some((patch) => (patch.kind === "dirt" || patch.kind === "soil") && Math.hypot((x - patch.x) / (patch.rx + 0.3), (z - patch.z) / (patch.rz + 0.3)) < 1)
   ), (x, z) => tuft(pen, x, z, between(0.6, 1.2)));
 
   // Reeds, stones and water lilies along the shore.
-  scatter(2600, { minX: 4, maxX: 80, minZ: 10, maxZ: 40 }, (x, z) => {
+  const { water } = plan;
+  const banks = { minX: Math.max(water.minX, FARM.minX - 14), maxX: Math.min(water.maxX, FARM.maxX + 14), minZ: water.minZ, maxZ: water.maxZ };
+  scatter(Math.round((banks.maxX - banks.minX) * (banks.maxZ - banks.minZ) * 1.14), banks, (x, z) => {
     const d = shoreDistance(x, z);
     return d > -0.35 && d < 0.85 && pathDistance(x, z) > 0.8;
   }, (x, z) => {
@@ -333,7 +330,7 @@ export function growPlants(batch) {
     if (kind < 0.3) {
       const g = between(0.18, 0.5);
       pen.at(x, y, z).lump(g, g * 0.7, g * 0.85, pick([["#8b8f8a", "#c9cbbf"], ["#94897a", "#d6c9b2"]]), [0, g * 0.25, 0], { detail: 1, ground: false });
-    } else if (kind < 0.55 && x < 60) {
+    } else if (kind < 0.55) {
       const spot = pen.at(x, y, z);
       spot.put("detail", pick(reeds), ["#4c8f36", "#a5cf52"], [0, 0, 0], [0, 0, 0], [1, between(0.9, 1.6), 1], { ground: false, sway: 0.1, swayFrom: y });
       if (random() < 0.5) {
@@ -343,9 +340,9 @@ export function growPlants(batch) {
       }
     }
   });
-  for (const [x, z] of [[11, 25], [13.6, 32.4], [21.6, 32.6], [10, 29.6]]) lily(pen, x, z);
+  for (const [x, z] of plan.lilies) lily(pen, x, z);
 
-  scatter(60, FARM, (x, z) => isFree(x, z, 0.5), (x, z) => {
+  scatter(110, FARM, (x, z) => isFree(x, z, 0.5), (x, z) => {
     const g = between(0.15, 0.42);
     pen.at(x, 0, z).lump(g, g * 0.65, g * 0.8, ["#8f8f86", "#cfcdbf"], [0, g * 0.25, 0], { detail: 1 });
   });

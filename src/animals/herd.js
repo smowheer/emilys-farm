@@ -1,11 +1,11 @@
 import * as THREE from "three";
-import { createRandom } from "../scene/geometry.js";
 import { enliven } from "../scene/materials.js";
-import { WATER_LEVEL, groundHeight, inside, pens, shoreDistance } from "../scene/layout.js";
+import { WATER_LEVEL, groundHeight, inside, plan, pondDistance } from "../scene/layout.js";
+import { createRandom, farmSeed } from "../scene/random.js";
 import { createSkeleton, sculpt } from "./sculpt.js";
 import { species } from "./species.js";
 
-const rand = createRandom(99);
+const rand = createRandom(farmSeed + 99);
 const range = (min, max) => min + rand() * (max - min);
 const TAU = Math.PI * 2;
 const LEGS = ["fl", "fr", "bl", "br"];
@@ -73,8 +73,11 @@ class Animal {
   }
 
   allowed(x, z) {
-    if (this.motion.swim) return shoreDistance(x, z) < -1.1 && x < 26;
-    if (!inside(this.area, x, z, -this.motion.radius * this.size)) return false;
+    if (this.motion.swim) {
+      if (pondDistance(x, z) > -1.1) return false;
+    } else if (!inside(this.area, x, z, -this.motion.radius * this.size)) {
+      return false;
+    }
     return !this.avoid.some(([ax, az, r]) => Math.hypot(x - ax, z - az) < r + this.motion.radius * this.size * 0.6);
   }
 
@@ -90,8 +93,8 @@ class Animal {
       }
     }
     // Boxed in: head for the middle.
-    const cx = this.motion.swim ? 17 : (this.area.minX + this.area.maxX) / 2;
-    const cz = this.motion.swim ? 28 : (this.area.minZ + this.area.maxZ) / 2;
+    const cx = this.motion.swim ? plan.pond.x : (this.area.minX + this.area.maxX) / 2;
+    const cz = this.motion.swim ? plan.pond.z + 1 : (this.area.minZ + this.area.maxZ) / 2;
     this.goal = [cx + range(-1.5, 1.5), cz + range(-1.5, 1.5)];
     return true;
   }
@@ -408,36 +411,73 @@ export function createHerd(scene) {
     groups.push(animals);
   };
   const young = (mother, gap, size, side = 0) => ({ with: mother, gap, size, side, baby: true });
+  const count = (min, max) => Math.floor(range(min, max + 1));
+  const some = (list) => list[Math.floor(rand() * list.length)];
 
-  group(pens.cows, [[24, 1.4, 1.5], [8.6, 13.4, 1.5]], [
-    ["cow", 11, 4], ["brownCow", 17, 9], ["cow", 22, 12], ["brownCow", 12.5, 11.5],
-    ["cow", 9.4, 5.4, young(0, 1.4, 0.56, 1.3)], ["brownCow", 18, 6, young(1, 1.2, 0.54, -1.4)],
-  ]);
-  group(pens.pigs, [[35.2, 0.2, 1.4]], [
-    ["pig", 40, 7.5], ["pig", 37, 3.5], ["pig", 44, 4],
-    ["pig", 41, 6, young(0, 1.1, 0.48, 0.5)], ["pig", 41.6, 7, young(0, 1.6, 0.45, -0.4)], ["pig", 42, 8, young(0, 2.1, 0.48, 0.3)],
-  ]);
-  group(pens.sheep, [[-34.5, 0.3, 1.5], [-49, 12, 1.4]], [
-    ["sheep", -44, 3], ["sheep", -40, 8], ["darkSheep", -36, 5], ["sheep", -46, 8], ["sheep", -38, 11],
-    ["sheep", -43, 5, young(0, 1, 0.55, 0.9)], ["darkSheep", -37, 6, young(2, 1, 0.55, -0.9)],
-  ]);
-  group(pens.goats, [[-45, -28.6, 2.6], [-38, -13, 1.3]], [
-    ["goat", -40, -20], ["goat", -35, -25], ["goat", -45, -17], ["goat", -39, -21, young(0, 1, 0.58, 0.7)],
-  ]);
-  group(pens.horses, [[42, 28.6, 1.6], [53, 43, 1.6]], [
-    ["horse", 46, 35], ["paleHorse", 49, 40], ["horse", 45, 37, young(0, 1.5, 0.6, 1.2)],
-  ]);
-  group(pens.chickens, [[37, -18.4, 2.6], [40.4, -18.4, 1.6], [37, -15.4, 0.9]], [
-    ["rooster", 34, -13, { size: 1.18 }], ["hen", 40, -12.5], ["brownHen", 32, -16], ["hen", 42.5, -14], ["brownHen", 33, -23], ["hen", 42, -23],
-    ...[0, 1, 2, 3].map((i) => ["chick", 40 - i * 0.4, -12.5, young(1, 0.6 + i * 0.38, 0.42, i % 2 ? 0.2 : -0.2)]),
-  ]);
-  group(null, [], [
-    ["duck", 15, 27, { size: 1.05 }], ["mallard", 20, 30, { size: 1.05 }], ["duck", 13, 30, { size: 1.05 }], ["mallard", 21, 26, { size: 1.05 }],
-    ...[0, 1, 2, 3, 4].map((i) => ["duckling", 15, 26, young(0, 0.95 + i * 0.52, 0.46, i % 2 ? 0.08 : -0.08)]),
-  ]);
-  const yard = { minX: -8.5, maxX: 5.5, minZ: -8.3, maxZ: -4 };
-  group(yard, [[-8, -7.5, 0.3], [4.2, -7.6, 0.3]], [["dog", -1, -6, { size: 1.15 }]]);
-  group({ minX: -19.8, maxX: -12.4, minZ: -15.2, maxZ: -9.4 }, [[-17.6, -11.4, 1.4]], [["cat", -14.4, -10.4, { size: 1.3 }]]);
+  // Adults find free spots of their own, and young ones start by their mother.
+  const fill = (area, adults, families, free) => {
+    const members = [];
+    const spots = [];
+    for (const kind of adults) {
+      let x = 0;
+      let z = 0;
+      for (let i = 0; i < 80; i += 1) {
+        x = range(area.minX + 1.8, area.maxX - 1.8);
+        z = range(area.minZ + 1.8, area.maxZ - 1.8);
+        if (free(x, z) && spots.every(([sx, sz]) => Math.hypot(sx - x, sz - z) > Math.max(1.4, 3.4 - i * 0.03))) break;
+      }
+      spots.push([x, z]);
+      members.push([kind, x, z, { size: { rooster: 1.18, duck: 1.05, mallard: 1.05 }[kind] ?? 1 }]);
+    }
+    families.forEach(({ kind, size, gap, step = 0, young: litter }, mother) => {
+      for (let i = 0; i < litter; i += 1) {
+        const side = step ? (i % 2 ? 0.3 : -0.3) * size * 1.4 : i % 2 ? -gap * 0.9 : gap * 0.9;
+        members.push([kind, spots[mother][0] + side, spots[mother][1] - 0.4 * (i + 1), young(mother, gap + i * step, size, side)]);
+      }
+    });
+    return members;
+  };
+  const times = (n, make) => Array.from({ length: n }, make);
+
+  for (const pen of plan.pens) {
+    const free = (x, z) => !pen.avoid.some(([ax, az, r]) => Math.hypot(x - ax, z - az) < r + 1.3);
+    const room = (pen.maxX - pen.minX) * (pen.maxZ - pen.minZ) > 270 ? 1 : 0;
+    let adults;
+    let families;
+    if (pen.type === "cows") {
+      adults = times(count(3, 4) + room, () => some(["cow", "brownCow"]));
+      families = times(count(1, 2), (_, i) => ({ kind: adults[i], size: 0.55, gap: 1.3, young: 1 }));
+    } else if (pen.type === "pigs") {
+      adults = times(count(2, 3), () => "pig");
+      families = [{ kind: "pig", size: 0.47, gap: 1.1, step: 0.5, young: count(2, 5) }];
+    } else if (pen.type === "sheep") {
+      adults = times(count(4, 5) + room, () => (rand() < 0.28 ? "darkSheep" : "sheep"));
+      families = times(count(1, 3), (_, i) => ({ kind: adults[i], size: 0.55, gap: 1, young: 1 }));
+    } else if (pen.type === "goats") {
+      adults = times(count(3, 4), () => "goat");
+      families = times(count(1, 2), () => ({ kind: "goat", size: 0.58, gap: 1, young: 1 }));
+    } else if (pen.type === "horses") {
+      adults = times(count(2, 3), () => some(["horse", "paleHorse"]));
+      families = [{ kind: adults[0], size: 0.6, gap: 1.5, young: count(0, 1) }];
+    } else {
+      adults = [some(["hen", "brownHen"]), "rooster", ...times(count(3, 5), () => some(["hen", "brownHen"]))];
+      families = [{ kind: "chick", size: 0.42, gap: 0.6, step: 0.38, young: count(3, 6) }];
+    }
+    group(pen, pen.avoid, fill(pen, adults, families, free));
+  }
+
+  const { pond, boat, jetty, house } = plan;
+  const afloat = [[boat.x, boat.z, 1.5], [jetty.x, jetty.z + 1.5, 1], [jetty.x, jetty.z + 3.3, 1]];
+  const surface = { minX: pond.x - pond.rx, maxX: pond.x + pond.rx, minZ: pond.z - pond.rz, maxZ: pond.z + pond.rz };
+  group(null, afloat, fill(
+    surface,
+    ["duck", ...times(count(2, 4), () => some(["duck", "mallard", "mallard"]))],
+    [{ kind: "duckling", size: 0.46, gap: 0.95, step: 0.52, young: count(3, 6) }],
+    (x, z) => pondDistance(x, z) < -1.8 && !afloat.some(([ax, az, r]) => Math.hypot(x - ax, z - az) < r + 1),
+  ));
+  const street = { minX: house.x - 6, maxX: house.x + 7, minZ: house.z + 8.1, maxZ: house.roadZ + 1.4 };
+  group(street, [[house.x + 3, house.z + 8.8, 0.3]], [["dog", house.x - 1, house.roadZ, { size: 1.15 }]]);
+  group({ minX: house.x - 8.8, maxX: house.x - 1.4, minZ: house.z + 1.3, maxZ: house.z + 7.1 }, [[house.x - 6.6, house.z + 5.1, 1.4], [house.x - 4.6, house.z + 3.5, 0.8]], [["cat", house.x - 3.4, house.z + 6.1, { size: 1.3 }]]);
 
   return {
     all,

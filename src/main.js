@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { createFarm } from "./scene/farm.js";
-import { PAN } from "./scene/layout.js";
+import { PAN, plan } from "./scene/layout.js";
 
 const canvas = document.querySelector("#farm-canvas");
 const scene = new THREE.Scene();
@@ -8,7 +8,11 @@ scene.background = new THREE.Color(0x9fc56a);
 scene.fog = new THREE.Fog(0xb9d98c, 75, 150);
 
 const camera = new THREE.PerspectiveCamera(34, 1, 1, 220);
-const target = new THREE.Vector3(0, 0, -4);
+// A wide screen opens on the house and barn, an upright one on the house.
+const opening = window.innerWidth < window.innerHeight
+  ? { x: plan.house.x + 1.5, z: plan.house.z + 5 }
+  : plan.start;
+const target = new THREE.Vector3(opening.x, 0, opening.z);
 const cameraOffset = new THREE.Vector3();
 const renderer = new THREE.WebGLRenderer({
   canvas,
@@ -217,5 +221,6 @@ if (import.meta.env.DEV) {
     },
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, memory: renderer.info.memory }),
     farm,
+    plan,
   };
 }
