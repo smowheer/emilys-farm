@@ -30,4 +30,4 @@ Approved by Smowheer on 2026-12-31
 - AC-2: Test `pinching evenly keeps the view in place` in [drag tests](../../test/drag.test.js)
 - AC-3: Test `several fingers moving together move the view like one finger` in [drag tests](../../test/drag.test.js)
 - AC-4: Test `adding or lifting a finger never moves the view` in [drag tests](../../test/drag.test.js)
-- AC-5: Unverified: the fix has only been tried with emulated touch.
+- AC-5: Review in [phone check](../../docs/reviews/2026-12-31-phone.md) on 2026-12-31 at `8b34f82`
