@@ -1,16 +1,26 @@
 # REQ-0002: Move around the farm
 
-Allow a visitor to move the farm viewpoint by dragging with touch on phones or
-with the mouse on computers. Do not display on-screen arrow controls or
-instructions explaining the controls.
+Let a visitor move the farm viewpoint by dragging, without any controls or
+instructions on the screen.
+
+## Status
+
+Proposed
 
 ## Goal
 
 [G-0001: Explore a friendly farm](../goals/G-0001-emilys-farm.md)
 
+## Acceptance criteria
+
+- AC-1: Dragging with the mouse moves the viewpoint on a computer.
+- AC-2: Dragging with a finger moves the viewpoint.
+- AC-3: No on-screen arrow controls or control instructions are displayed.
+- AC-4: Touch dragging works on a physical phone.
+
 ## Verification
 
-The camera and pointer-drag controls are implemented in
-[`src/main.js`](../../src/main.js); the full-screen canvas is in
-[`index.html`](../../index.html). Pointer dragging was exercised in the local
-browser. Unverified: verify touch dragging on a physical phone.
+- AC-1: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
+- AC-2: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
+- AC-3: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
+- AC-4: Unverified: only emulated touch has been recorded.

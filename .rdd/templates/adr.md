@@ -10,8 +10,16 @@ Proposed
 
 ## Decision
 
-<State the selected option, once agreed.>
+<State the selected option.>
 
 ## Consequences
 
 - <Describe material benefits, costs, and follow-up implications.>
+
+## Alternatives considered
+
+- <Describe each serious alternative and why it was not chosen.>
+
+## Related artifacts
+
+- <Link to the goals or requirements this decision serves.>

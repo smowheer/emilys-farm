@@ -22,8 +22,12 @@ if it is not already selected. After pushing to `main`, the `Deploy to GitHub
 Pages` workflow publishes the game at
 <https://smowheer.github.io/emilys-farm/>.
 
+Before it publishes, the workflow runs the tests and checks the format of the
+`.rdd/` documents. If either fails, the site stays as it was. Pull requests get
+the same checks.
+
 ## RDD
 
 Project goals and requirements live in [`.rdd/`](.rdd/README.md). The reusable
 RDD conventions were installed from
-[`smowheer/rdd-metamodel`](https://github.com/smowheer/rdd-metamodel/tree/e17a42cd6db646d7046d5a0279eaf9923b7a8e7d228ff146e7ffb19045f30082).
+[`smowheer/rdd-metamodel`](https://github.com/smowheer/rdd-metamodel/tree/54d0d37f00f60ff41d6afbc17203cddfe76e5e5147c23c5e44ded0df56a644de).

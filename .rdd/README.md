@@ -4,7 +4,7 @@ This directory is the source of truth for this repository's goals,
 requirements, and significant architecture decisions. Keep artifacts specific
 to this project; do not copy example artifacts from the RDD metamodel project.
 
-RDD setup source: [`smowheer/rdd-metamodel@e17a42c`](https://github.com/smowheer/rdd-metamodel/tree/e17a42cd6db646d7046d5a0279eaf9923b7a8e7d228ff146e7ffb19045f30082).
+RDD setup source: [`smowheer/rdd-metamodel@54d0d37`](https://github.com/smowheer/rdd-metamodel/tree/54d0d37f00f60ff41d6afbc17203cddfe76e5e5147c23c5e44ded0df56a644de).
 
 ## Layout
 
@@ -15,16 +15,10 @@ RDD setup source: [`smowheer/rdd-metamodel@e17a42c`](https://github.com/smowheer
 
 ## Conventions
 
-- Keep one artifact per Markdown file. Use IDs such as `G-0001`,
-  `REQ-0001`, and `ADR-0001`, with independent four-digit sequences per type.
-- Use a first-level heading starting with the ID and link related artifacts
-  with relative Markdown links. Goal-requirement links are reciprocal. Avoid
-  duplicating artifact content.
-- Each requirement links to its goal before `## Verification`. Include
-  relative evidence links or an `Unverified:` rationale.
-- Update this file's index when adding goals, requirements, or ADRs.
-- Keep the core model language-neutral. Use project documentation for
-  language- or platform-specific practices.
+[MODEL.md](MODEL.md) defines the artifact format, statuses, evidence records,
+and relationships. Update the index below when adding an artifact, and keep
+language- or platform-specific practices in project documentation. Written
+records of manual checks are in [`docs/reviews/`](../docs/reviews/).
 
 ## Goals
 

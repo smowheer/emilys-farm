@@ -1,20 +1,33 @@
 # REQ-0001: Gentle farm scene
 
-Show a full-screen, colorful, softly stylized three-dimensional farm scene
-that works on smartphones in landscape and portrait. The farm spans multiple distinct
-areas and has groups of different animal kinds that move gently without
-requiring player input. Never require or lock an orientation. The experience has no score, timer, win/lose
-state, or other game mechanics; children can simply watch and explore.
+Show a full-screen, colorful, softly stylized three-dimensional farm scene that
+works on smartphones in landscape and portrait. Children can simply watch and
+explore.
+
+## Status
+
+Proposed
 
 ## Goal
 
 [G-0001: Explore a friendly farm](../goals/G-0001-emilys-farm.md)
 
+## Acceptance criteria
+
+- AC-1: The scene fills the screen at phone sizes in landscape and in portrait.
+- AC-2: No orientation is required or locked, and nothing asks the visitor to turn
+  the phone.
+- AC-3: Every farm has several distinct areas.
+- AC-4: Groups of different animal kinds move gently without player input.
+- AC-5: There is no score, timer, win/lose state, or other game mechanic.
+- AC-6: The farm works in both orientations on a physical phone.
+
 ## Verification
 
-The farm areas are planned in [`src/scene/plan.js`](../../src/scene/plan.js)
-and the roaming animals are placed in
-[`src/animals/herd.js`](../../src/animals/herd.js); the full-screen layout is in
-[`styles.css`](../../styles.css) and [`index.html`](../../index.html). Verified
-in a local browser at landscape and portrait phone viewport sizes. Unverified:
-verify on a physical phone.
+- AC-1: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
+- AC-2: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
+- AC-3: Test `every farm has all its main places` in [plan tests](../../test/plan.test.js)
+- AC-4: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
+- AC-5: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
+- AC-6: Unverified: it has been opened on an Android phone, but nobody has
+  recorded trying both orientations.
