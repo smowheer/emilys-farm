@@ -32,6 +32,7 @@ records of manual checks are in [`docs/reviews/`](../docs/reviews/).
 - [REQ-0004: Fill the phone screen](requirements/REQ-0004-fill-the-phone-screen.md)
 - [REQ-0005: Lively storybook look](requirements/REQ-0005-lively-storybook-look.md)
 - [REQ-0006: A new farm on every visit](requirements/REQ-0006-new-farm-every-visit.md)
+- [REQ-0007: Stay steady under several fingers](requirements/REQ-0007-steady-under-several-fingers.md)
 
 ## ADRs
 
