@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Proposed
 
 ## Context
 
@@ -27,3 +27,14 @@ using SHA-256 object IDs.
 - The Pages workflow deploys on pushes to `main`.
 - A repository maintainer must select **GitHub Actions** as the Pages source
   in repository settings if it has not already been configured.
+
+## Alternatives considered
+
+- Plain HTML, CSS, and JavaScript with inline SVG artwork, published without a
+  build step. The first version worked this way; it was replaced when the farm
+  became a real-time 3D scene.
+
+## Related artifacts
+
+- [REQ-0001: Gentle farm scene](../requirements/REQ-0001-gentle-farm-scene.md)
+- [REQ-0003: Publish the farm on GitHub Pages](../requirements/REQ-0003-github-pages.md)

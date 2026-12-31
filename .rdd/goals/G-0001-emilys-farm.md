@@ -3,6 +3,10 @@
 Give very young children a calm, welcoming farm scene they can explore at
 their own pace on the web.
 
+## Status
+
+Proposed
+
 ## Success criteria
 
 - A child can see a colorful farm with animals that gently move around.

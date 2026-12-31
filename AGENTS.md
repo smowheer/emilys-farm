@@ -7,5 +7,5 @@ constraints; do not turn implementation details into requirements.
 
 If intended behavior or an important constraint is unclear, ask the user
 before deciding it. When intent is clear, proceed without asking whether an
-obvious requirement should be recorded. Preserve trace links and update the
+obvious requirement should be recorded; record it as `Proposed`. Preserve trace links and update the
 `.rdd/README.md` index when adding artifacts.

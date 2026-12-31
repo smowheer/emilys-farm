@@ -1,0 +1,37 @@
+name: Check
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    env:
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: init.defaultObjectFormat
+      GIT_CONFIG_VALUE_0: sha256
+      # Keep this the same as the setup source in .rdd/README.md.
+      RDD_METAMODEL_REF: 54d0d37f00f60ff41d6afbc17203cddfe76e5e5147c23c5e44ded0df56a644de
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Check the RDD documents
+        run: |
+          git clone --quiet https://github.com/smowheer/rdd-metamodel.git "$RUNNER_TEMP/rdd-metamodel"
+          git -C "$RUNNER_TEMP/rdd-metamodel" checkout --quiet "$RDD_METAMODEL_REF"
+          cargo run --quiet --locked --manifest-path "$RUNNER_TEMP/rdd-metamodel/Cargo.toml" -- "$GITHUB_WORKSPACE"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run tests
+        run: npm test
+      - name: Build site
+        run: npm run build

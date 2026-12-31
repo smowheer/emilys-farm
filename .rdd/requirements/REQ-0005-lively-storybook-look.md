@@ -1,24 +1,38 @@
 # REQ-0005: Lively storybook look
 
 Make the farm feel like a lush, cheerful mobile farm game in the spirit of Hay
-Day, using only original artwork. The scene is rich in detail: buildings, crop
-fields, an orchard, water, paths, flowers and farm clutter. It is always in
-motion: plants sway, water ripples, cloud shadows drift, and small creatures
-such as butterflies and birds pass by.
+Day, always in motion, with animals that look and move like their species.
 
-Animals look like their species and move with believable animation: they walk
-with bending legs, graze or peck, look around, blink, rest, sleep and play, and
-young ones follow their mothers. The scene must stay smooth on an Android phone.
+## Status
+
+Proposed
 
 ## Goal
 
 [G-0001: Explore a friendly farm](../goals/G-0001-emilys-farm.md)
 
+## Acceptance criteria
+
+- AC-1: All artwork is original.
+- AC-2: The scene has buildings, crop fields, an orchard, water, paths, flowers,
+  and farm clutter.
+- AC-3: Plants sway, water ripples, and cloud shadows drift.
+- AC-4: Small creatures such as butterflies and birds pass by.
+- AC-5: Animals look like their species.
+- AC-6: Animals walk with bending legs, graze or peck, look around, blink, rest,
+  sleep, and play.
+- AC-7: Young animals follow their mothers.
+- AC-8: The scene stays smooth on an Android phone.
+
 ## Verification
 
-The scenery is in [`src/scene/`](../../src/scene/farm.js) and the animals are in
-[`src/animals/`](../../src/animals/herd.js). Every area, and the walking,
-grazing, resting and playing poses, were inspected in a local Chromium at phone
-viewport sizes. Ten simulated minutes of animal movement kept the animals in
-their areas apart from brief, slight overlaps. Unverified: smoothness and
-loading time on a physical Android phone.
+- AC-1: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
+- AC-2: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
+- AC-3: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
+- AC-4: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
+- AC-5: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
+- AC-6: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
+- AC-7: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
+- AC-8: Unverified: it ran smoothly on an Android phone on 2026-12-30 at
+  `5cb8c2e`, before the world became larger. The larger world has not been
+  confirmed.
