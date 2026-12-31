@@ -5,7 +5,7 @@ date and checked.
 
 ## Status
 
-Proposed
+Approved by Smowheer on 2026-12-31
 
 ## Goal
 
@@ -20,8 +20,6 @@ Proposed
 ## Verification
 
 - AC-1: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
-- AC-2: Unverified: pushes up to `17f65f6` were published, as noted in the
-  [farm review](../../docs/reviews/2026-12-31-farm.md), but the workflow has
-  since gained checks. Confirm with the first push that includes them.
+- AC-2: Review in [publishing check](../../docs/reviews/2026-12-31-publishing.md) on 2026-12-31 at `66f88f0`
 - AC-3: Unverified: [`pages.yml`](../../.github/workflows/pages.yml) makes
   publishing wait for the checks, but no failing push has been observed.

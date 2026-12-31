@@ -5,7 +5,7 @@ Day, always in motion, with animals that look and move like their species.
 
 ## Status
 
-Proposed
+Approved by Smowheer on 2026-12-31
 
 ## Goal
 
@@ -33,6 +33,4 @@ Proposed
 - AC-5: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
 - AC-6: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
 - AC-7: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
-- AC-8: Unverified: it ran smoothly on an Android phone on 2026-12-30 at
-  `5cb8c2e`, before the world became larger. The larger world has not been
-  confirmed.
+- AC-8: Review in [phone check](../../docs/reviews/2026-12-31-phone.md) on 2026-12-31 at `66f88f0`

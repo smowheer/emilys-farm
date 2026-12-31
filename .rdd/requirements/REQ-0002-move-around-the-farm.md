@@ -5,7 +5,7 @@ instructions on the screen.
 
 ## Status
 
-Proposed
+Approved by Smowheer on 2026-12-31
 
 ## Goal
 
@@ -23,4 +23,4 @@ Proposed
 - AC-1: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
 - AC-2: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
 - AC-3: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
-- AC-4: Unverified: only emulated touch has been recorded.
+- AC-4: Review in [phone check](../../docs/reviews/2026-12-31-phone.md) on 2026-12-31 at `66f88f0`

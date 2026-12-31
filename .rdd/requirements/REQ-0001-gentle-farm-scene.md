@@ -6,7 +6,7 @@ explore.
 
 ## Status
 
-Proposed
+Approved by Smowheer on 2026-12-31
 
 ## Goal
 
@@ -29,5 +29,4 @@ Proposed
 - AC-3: Test `every farm has all its main places` in [plan tests](../../test/plan.test.js)
 - AC-4: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
 - AC-5: Review in [farm review](../../docs/reviews/2026-12-31-farm.md) on 2026-12-31 at `17f65f6`
-- AC-6: Unverified: it has been opened on an Android phone, but nobody has
-  recorded trying both orientations.
+- AC-6: Review in [phone check](../../docs/reviews/2026-12-31-phone.md) on 2026-12-31 at `66f88f0`
