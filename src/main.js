@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createDrag } from "./drag.js";
 import { createFarm } from "./scene/farm.js";
 import { PAN, plan } from "./scene/layout.js";
 
@@ -106,23 +107,33 @@ function resize() {
 window.addEventListener("resize", resize);
 window.visualViewport?.addEventListener("resize", resize);
 
-let drag;
+const drag = createDrag();
 const right = new THREE.Vector3();
 const screenUpOnGround = new THREE.Vector3();
 
 canvas.addEventListener("pointerdown", (event) => {
   if (event.button !== 0) return;
-  drag = { x: event.clientX, y: event.clientY };
+  drag.press(event);
   canvas.setPointerCapture(event.pointerId);
   canvas.classList.add("is-dragging");
 });
 
-canvas.addEventListener("pointermove", (event) => {
-  if (!drag) return;
+canvas.addEventListener("pointermove", (event) => drag.move(event));
 
-  const deltaX = event.clientX - drag.x;
-  const deltaY = event.clientY - drag.y;
-  drag = { x: event.clientX, y: event.clientY };
+function endDrag(event) {
+  drag.release(event);
+  canvas.classList.toggle("is-dragging", drag.active);
+}
+
+for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  canvas.addEventListener(type, endDrag);
+}
+canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+
+// Runs once per frame, so that all fingers have reported before the view moves.
+function applyDrag() {
+  const moved = drag.take();
+  if (!moved.x && !moved.y) return;
 
   right.setFromMatrixColumn(camera.matrixWorld, 0);
   right.y = 0;
@@ -135,24 +146,12 @@ canvas.addEventListener("pointermove", (event) => {
   const unitsPerPixel =
     (2 * distance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) /
     window.innerHeight;
-  target.addScaledVector(right, -deltaX * unitsPerPixel);
-  target.addScaledVector(screenUpOnGround, (deltaY * unitsPerPixel) / viewDirection.y);
+  target.addScaledVector(right, -moved.x * unitsPerPixel);
+  target.addScaledVector(screenUpOnGround, (moved.y * unitsPerPixel) / viewDirection.y);
   target.x = THREE.MathUtils.clamp(target.x, PAN.minX, PAN.maxX);
   target.z = THREE.MathUtils.clamp(target.z, PAN.minZ, PAN.maxZ);
   updateCamera();
-});
-
-function endDrag(event) {
-  drag = undefined;
-  canvas.classList.remove("is-dragging");
-  if (canvas.hasPointerCapture(event.pointerId)) {
-    canvas.releasePointerCapture(event.pointerId);
-  }
 }
-
-canvas.addEventListener("pointerup", endDrag);
-canvas.addEventListener("pointercancel", endDrag);
-canvas.addEventListener("contextmenu", (event) => event.preventDefault());
 
 let clock = 0;
 let lastFrame = 0;
@@ -186,6 +185,7 @@ function animate(timestamp) {
   keepSmooth(timestamp - lastFrame);
   lastFrame = timestamp;
   clock += delta;
+  applyDrag();
   farm.update(clock, delta, target);
   if (everyOtherShadow) renderer.shadowMap.needsUpdate = !(frameCount % 2);
   frameCount += 1;
@@ -222,5 +222,6 @@ if (import.meta.env.DEV) {
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, memory: renderer.info.memory }),
     farm,
     plan,
+    target,
   };
 }
